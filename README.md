@@ -2,7 +2,7 @@
 
 Top-down ishockey i retro arkade-stil på en lodret bane. Spillet kører i browseren på både mobil og computer. Det hele ligger i én `index.html` uden afhængigheder.
 
-**Aktuel version: Ishockey 0.24.0 · Kontekstknap**
+**Aktuel version: Ishockey 0.25.0 · Ny grafik**
 
 ## Spil som app (fuld skærm)
 Åbn spillet via GitHub Pages på mobilen og vælg **Føj til hjemmeskærm**. I Safari ligger den under Del-knappen, i Chrome under menuen ⋮. Så starter spillet i fuld skærm uden browserlinje, med sit eget ikon, og det kan spilles offline. På Android går spillet også i fuld skærm, når en kamp starter, og der er en knap til fuld skærm i hovedmenuen. Du kan spille med telefonen både på højkant og på tværs.
@@ -36,6 +36,17 @@ Sværhedsgrad (Let/Normal/Svær) · Periodelængde (1–3 min) · Icing og offsi
 
 ## Versioner
 Navngivning: **Ishockey 0.x.x · Navn**. En større ændring hæver første x, en mindre ændring hæver andet x, og hver version får et navn. Hver version udkommer både som HTML (`index.html` og `game.html`, og som `ishockey-0.x.x.html`) og som artifact, og versionsnummeret står i titlen på begge.
+
+### Ishockey 0.25.0 · Ny grafik
+Kun udseendet er ændret. Banen, farten og reglerne er de samme.
+- **Is:** lys fra loftet, ridser og sne langs banden.
+- **Skøjtespor:** svage spor, der falmer, og lidt is-sprøjt ved hårde sving. Isen er ren igen, når en ny periode begynder.
+- **Figurer:** tynd mørk kant, lys og skygge samt rygnumre.
+- **Bander:** gul sparkekant, skygge på isen, glas og spillere på bænken.
+- **Mål:** net med dybde og runde stolper.
+- **Arenalys:** mørkere publikum med mobilblitz og lyskegler fra loftet.
+- **TV-grafik:** ny måltavle, skudbjælke, udvisningsur, rundt minikort og et banner med målscorerens nummer ved mål.
+- **SKYD-knappen** har altid samme tekst og farve. Den gør stadig det, der passer til situationen.
 
 ### Ishockey 0.24.0 · Kontekstknap
 Den store knap gør nu det, der passer til situationen, og på mobilen skifter teksten og farven på knappen:
