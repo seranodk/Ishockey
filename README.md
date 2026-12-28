@@ -2,7 +2,7 @@
 
 Top-down ishockey i retro arkade-stil på en lodret bane. Spillet kører i browseren på både mobil og computer. Det hele ligger i én `index.html` uden afhængigheder.
 
-**Aktuel version: Ishockey 0.28.0 · Bedre skud**
+**Aktuel version: Ishockey 0.28.1 · Tydelige markeringer**
 
 ## Spil som app (fuld skærm)
 Åbn spillet via GitHub Pages på mobilen og vælg **Føj til hjemmeskærm**. I Safari ligger den under Del-knappen, i Chrome under menuen ⋮. Så starter spillet i fuld skærm uden browserlinje, med sit eget ikon, og det kan spilles offline. På Android går spillet også i fuld skærm, når en kamp starter, og der er en knap til fuld skærm i hovedmenuen. Du kan spille med telefonen både på højkant og på tværs.
@@ -29,13 +29,19 @@ I **Kamp** og **2 spillere** vælger du først liga (Metal Ligaen, NHL eller Fan
   - Spiller 1 (grøn ring): piletaster, **højre Shift** skyder, **-** afleverer.
   - Spiller 2 (lyseblå ring): WASD, **F** skyder, **G** afleverer.
 - **Udspil fra målmanden:** Når din målmand griber pucken, viser en bjælke over ham, at du har cirka 2 sekunder. Tryk PASS, så spiller han pucken roligt ud til en af de to nærmeste medspillere, helst den der står ude ved siden. Hvis du peger med joysticket, går den den vej. Når tiden løber ud, bliver der face-off.
-- Den spiller, du styrer, har en grøn ring. Modstanderen med pucken har en grå skygge.
+- Den spiller, du styrer, har en grøn ring med en pil i den retning, du peger, og en lille trekant over hovedet. Modstanderen med pucken har en orange markering, og pucken har et varmt lys under sig.
 
 ## Indstillinger
 Sværhedsgrad (Let/Normal/Svær) · Periodelængde (1–3 min) · Icing og offside (slået fra som standard) · Lyd.
 
 ## Versioner
 Navngivning: **Ishockey 0.x.x · Navn**. En større ændring hæver første x, en mindre ændring hæver andet x, og hver version får et navn. Hver version udkommer både som HTML (`index.html` og `game.html`, og som `ishockey-0.x.x.html`) og som artifact, og versionsnummeret står i titlen på begge.
+
+### Ishockey 0.28.1 · Tydelige markeringer
+- **Din spiller:** grønt lys og ring på isen, en pil i den retning, du peger, og en lille trekant over hovedet. Spiller 2 har det samme i lyseblåt.
+- **Modstanderen med pucken:** fire orange buer, der drejer langsomt om ham, i stedet for den grå skygge.
+- **Pucken:** lidt større og med et varmt lys under sig. Er den løs, breder der sig en svag ring fra den.
+- Når du skifter spiller, trækker ringen sig hurtigt sammen om den nye. Pucken er også tydeligere på det lille kort.
 
 ### Ishockey 0.28.0 · Bedre skud
 - **Skud går mod målet:** peger du nogenlunde mod målet, rammer skuddet mål eller tæt på. Det gælder op til cirka 85 grader skævt tæt på mål og lidt mindre på lang afstand.
