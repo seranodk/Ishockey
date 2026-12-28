@@ -2,7 +2,7 @@
 
 Top-down ishockey i retro arkade-stil på en lodret bane. Spillet kører i browseren på både mobil og computer. Det hele ligger i én `index.html` uden afhængigheder.
 
-**Aktuel version: Ishockey 0.28.1 · Tydelige markeringer**
+**Aktuel version: Ishockey 0.29.0 · Kamp om pucken**
 
 ## Spil som app (fuld skærm)
 Åbn spillet via GitHub Pages på mobilen og vælg **Føj til hjemmeskærm**. I Safari ligger den under Del-knappen, i Chrome under menuen ⋮. Så starter spillet i fuld skærm uden browserlinje, med sit eget ikon, og det kan spilles offline. På Android går spillet også i fuld skærm, når en kamp starter, og der er en knap til fuld skærm i hovedmenuen. Du kan spille med telefonen både på højkant og på tværs.
@@ -36,6 +36,13 @@ Sværhedsgrad (Let/Normal/Svær) · Periodelængde (1–3 min) · Icing og offsi
 
 ## Versioner
 Navngivning: **Ishockey 0.x.x · Navn**. En større ændring hæver første x, en mindre ændring hæver andet x, og hver version får et navn. Hver version udkommer både som HTML (`index.html` og `game.html`, og som `ishockey-0.x.x.html`) og som artifact, og versionsnummeret står i titlen på begge.
+
+### Ishockey 0.29.0 · Kamp om pucken
+- **Sværere at tage pucken:** det gælder både dig og modstanderen. Hvert tryk er ét forsøg, og det hjælper ikke at holde knappen nede.
+- **Vinklen betyder noget:** forfra er chancen bedst, fra siden mindre og bagfra dårligst. En spiller i fuld fart beskytter pucken bedre.
+- **En misset tackling koster:** du mister fart, og puckføreren kommer forbi.
+- **Ro på pucken:** en spiller, der lige har fået pucken, kan ikke miste den det første halve sekund. Puckføreren skøjter også lidt hurtigere end før.
+- **Modstanderen kommer ud af position:** indimellem står en back for højt, bliver trukket ud til siden eller kigger på pucken i stedet for sin mand. Det sker oftest på Let og sjældnest på Svær.
 
 ### Ishockey 0.28.1 · Tydelige markeringer
 - **Din spiller:** grønt lys og ring på isen, en pil i den retning, du peger, og en lille trekant over hovedet. Spiller 2 har det samme i lyseblåt.
