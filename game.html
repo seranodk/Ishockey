@@ -1,4 +1,4 @@
-<title>Ishockey 0.27.1</title>
+<title>Ishockey 0.27.2</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -57,7 +57,7 @@ small{font-size:9px;line-height:1.9;opacity:.9}.ct{text-align:left;max-width:380
 <div id="tc"><div id="zoneL"></div><div id="joy" class="idle"><i></i></div><div class="tb" id="bA">SKYD</div><div class="tb" id="bB">PASS</div><div class="tb" id="bP">II</div></div>
 <div id="pause"><div class="pg"><div class="hd" style="width:100%;box-sizing:border-box">PAUSE</div><button class="bb" id="pres">FORTSÆT</button><button class="rd" id="pquit">AFSLUT KAMP</button></div></div>
 <div id="menu">
-<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.27.1 · Spilbare medspillere</small><div id="res"></div>
+<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.27.2 · Udebanetrøjer</small><div id="res"></div>
 <button class="gb" id="btnFS" hidden>FULD SKÆRM</button><div class="grid"><button class="tile gr" id="topt" style="grid-column:1/3"><i>&#9881;</i>INDSTILLINGER</button><button class="tile" id="t1p"><i>&#127954;</i>KAMP</button><button class="tile" id="t2p"><i>&#128101;</i>2 SPILLERE</button><button class="tile rdt" id="tcup" style="grid-column:1/3"><i>&#127942;</i>TURNERINGER<b>Metal Liga · NHL</b></button><button class="tile bl" id="thur" style="grid-column:1/3"><i>&#127922;</i>HURTIG KAMP</button></div><small id="installHint" hidden>Spil i fuld skærm som en app: åbn spillet i Safari eller Chrome og vælg Føj til hjemmeskærm.</small></div>
 <div class="pg" id="pg-sel"><div class="hd" id="cname">VÆLG HOLD</div><div class="row"><span>LIGA</span><select id="lg"></select></div><div class="row"><span id="lab0">DIG</span><select id="s0"></select><div class="kit" id="k0"><i></i></div></div><div class="row"><span id="lab1">MOD</span><select id="s1"></select><div class="kit" id="k1"><i></i></div></div><small id="keys2" class="ct" hidden>SP1: piletaster + Æ skyd, Ø pass<br>SP2: WASD + F skyd, G pass</small><button class="gb" id="rnd">TILFÆLDIGE HOLD</button><button class="gb" id="oset">INDSTILLINGER</button><button class="bb" id="go">START KAMP</button><button class="rd" id="back">TILBAGE</button></div>
 <div class="pg" id="pg-cup"><div class="hd">TURNERINGER</div><button class="tile rdt" id="tdk" style="width:100%"><i>&#127942;</i>METAL LIGAEN<b>DM-slutspil</b></button><button class="tile rdt" id="tnhl" style="width:100%"><i>&#127942;</i>NHL<b>Stanley Cup</b></button><button class="rd" id="cupback">TILBAGE</button></div>
@@ -98,7 +98,14 @@ const LEAGUES={
 let LG='dk';const CL=()=>LEAGUES[LG].c;
 const rgb=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),cd=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
 const lum=h=>{const x=rgb(h);return .3*x[0]+.59*x[1]+.11*x[2]};
-function kitOf(c,away){const[n,a,j,t,p]=c;if(!away)return{j,t,p,h:p};const aj=lum(j)>190?p:'#f4f4f4';return{j:aj,t:j,p,h:p}}
+function kitOf(c){const[n,a,j,t,p]=c;return{j,t,p,h:p}}
+/* how different two jerseys look to the eye (CIE Lab): [distance, lightness 1, lightness 2] */
+const LABM={},labOf=h=>LABM[h]||(LABM[h]=(()=>{const[r,g,b]=rgb(h).map(v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92}),f=t=>t>.008856?Math.cbrt(t):7.787*t+16/116,X=f((.4124*r+.3576*g+.1805*b)/.95047),Y=f(.2126*r+.7152*g+.0722*b),Z=f((.0193*r+.1192*g+.9505*b)/1.08883);return[116*Y-16,500*(X-Y),200*(Y-Z)]})());
+/* above 0: easy to tell apart. Two dark jerseys need a much clearer difference, because dark colours run together on a small screen */
+function kitGap(a,b){const A=labOf(a),B=labOf(b),d=hyp(A[0]-B[0],A[1]-B[1],A[2]-B[2]);return d-(A[0]<45&&B[0]<45?90:Math.abs(A[0]-B[0])<35?78:60)}
+/* the home team always wears its own jersey. The away team changes when the two look alike: white first, then its dark jersey, then its second colour */
+function awayKit(home,c){const[n,a,j,t,p]=c,light=lum(j)>190,H=home[2],o=[kitOf(c)];if(!light)o.push({j:'#f4f4f4',t:j,p,h:p});o.push({j:p,t:light?j:'#f4f4f4',p,h:p},{j:t,t:j,p,h:p});
+ return o.find(k=>kitGap(H,k.j)>=0)||o.reduce((x,y)=>kitGap(H,y.j)>kitGap(H,x.j)?y:x)}
 /* ---------- state ---------- */
 const OPT={diff:1,plen:2,rules:0,two:0,sound:1,pen:1,v:2};
 try{const o=JSON.parse(localStorage.getItem('sishockey')||'{}');for(const k in OPT)if(o[k]!=null)OPT[k]=o[k];if(!o.v){OPT.rules=0;OPT.v=2}}catch(e){}
@@ -127,7 +134,7 @@ const sfx={shot:()=>beep(180,.08,'square',.05,90),pass:()=>beep(320,.05,'square'
 /* ---------- players ---------- */
 const ROLES=['LD','RD','C','LW','RW'],NUMS={G:31,LD:4,RD:6,C:19,LW:12,RW:22};
 function mk(t,role){return{lean:0,swing:0,t,role,gk:role=='G',x:0,y:0,vx:0,vy:0,fa:0,ix:0,iy:0,cool:0,stun:0,chk:0,chkCd:0,hold:0,fb:0,ph:rnd()*6,dt:0,hitCd:0,num:NUMS[role]}}
-function newTeams(a,b){const C=CL(),A=C[a],B=C[b];TM[0].club=A;TM[1].club=B;TM[0].kit=kitOf(A,false);const k=kitOf(B,false);TM[1].kit=cd(TM[0].kit.j,k.j)<120?kitOf(B,true):k;if(cd(TM[0].kit.j,TM[1].kit.j)<120)TM[1].kit=kitOf(B,true);
+function newTeams(a,b){const C=CL(),A=C[a],B=C[b];TM[0].club=A;TM[1].club=B;TM[0].kit=kitOf(A);TM[1].kit=awayKit(A,B);
  for(const t of[0,1]){TM[t].sk=ROLES.map(r=>mk(t,r));TM[t].box=[];TM[t].gk=mk(t,'G')}ALL=[...TM[0].sk,TM[0].gk,...TM[1].sk,TM[1].gk];
  REF={x:RL/2,y:CY,vx:0,vy:0,fa:0,ph:0};ICE=null;buildStands()}
 const sk=t=>TM[t].sk;
@@ -980,7 +987,7 @@ hold($('bA'),v=>setBtn(0,'a',v));hold($('bB'),v=>setBtn(0,'b',v));$('bP').addEve
 /* ---------- menus ---------- */
 const PGS=['pg-main','pg-sel','pg-opt','pg-ctl','pg-tour','pg-cup'];let optFrom='pg-main';
 function show(id){for(const p of PGS)$(p).style.display=p==id?'flex':'none'}
-function kitUI(n){const c=CL()[+$('s'+n).value],k=$('k'+n);if(!c)return;k.style.background=c[2];k.firstChild.style.background=c[4]}
+function kitUI(n){const c=CL()[+$('s'+n).value],k=$('k'+n);if(!c)return;const h=CL()[+$('s0').value],q=n&&h&&h!==c?awayKit(h,c):kitOf(c);k.style.background=q.j;k.firstChild.style.background=q.p;if(!n)kitUI(1)}
 function opts(sel,list){sel.innerHTML='';list.forEach((c,i)=>{const o=document.createElement('option');o.value=i;o.textContent=c[0];sel.appendChild(o)})}
 function fill(){opts($('lg'),Object.values(LEAGUES).map(l=>[l.n]));$('lg').value=Object.keys(LEAGUES).indexOf(LG);fillTeams()}
 function fillTeams(){for(const s of['s0','s1'])opts($(s),CL());$('s0').value=0;$('s1').value=1;kitUI(0);kitUI(1)}
