@@ -1,4 +1,4 @@
-<title>Ishockey 0.27.2</title>
+<title>Ishockey 0.28.0</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -57,7 +57,7 @@ small{font-size:9px;line-height:1.9;opacity:.9}.ct{text-align:left;max-width:380
 <div id="tc"><div id="zoneL"></div><div id="joy" class="idle"><i></i></div><div class="tb" id="bA">SKYD</div><div class="tb" id="bB">PASS</div><div class="tb" id="bP">II</div></div>
 <div id="pause"><div class="pg"><div class="hd" style="width:100%;box-sizing:border-box">PAUSE</div><button class="bb" id="pres">FORTSÆT</button><button class="rd" id="pquit">AFSLUT KAMP</button></div></div>
 <div id="menu">
-<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.27.2 · Udebanetrøjer</small><div id="res"></div>
+<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.28.0 · Bedre skud</small><div id="res"></div>
 <button class="gb" id="btnFS" hidden>FULD SKÆRM</button><div class="grid"><button class="tile gr" id="topt" style="grid-column:1/3"><i>&#9881;</i>INDSTILLINGER</button><button class="tile" id="t1p"><i>&#127954;</i>KAMP</button><button class="tile" id="t2p"><i>&#128101;</i>2 SPILLERE</button><button class="tile rdt" id="tcup" style="grid-column:1/3"><i>&#127942;</i>TURNERINGER<b>Metal Liga · NHL</b></button><button class="tile bl" id="thur" style="grid-column:1/3"><i>&#127922;</i>HURTIG KAMP</button></div><small id="installHint" hidden>Spil i fuld skærm som en app: åbn spillet i Safari eller Chrome og vælg Føj til hjemmeskærm.</small></div>
 <div class="pg" id="pg-sel"><div class="hd" id="cname">VÆLG HOLD</div><div class="row"><span>LIGA</span><select id="lg"></select></div><div class="row"><span id="lab0">DIG</span><select id="s0"></select><div class="kit" id="k0"><i></i></div></div><div class="row"><span id="lab1">MOD</span><select id="s1"></select><div class="kit" id="k1"><i></i></div></div><small id="keys2" class="ct" hidden>SP1: piletaster + Æ skyd, Ø pass<br>SP2: WASD + F skyd, G pass</small><button class="gb" id="rnd">TILFÆLDIGE HOLD</button><button class="gb" id="oset">INDSTILLINGER</button><button class="bb" id="go">START KAMP</button><button class="rd" id="back">TILBAGE</button></div>
 <div class="pg" id="pg-cup"><div class="hd">TURNERINGER</div><button class="tile rdt" id="tdk" style="width:100%"><i>&#127942;</i>METAL LIGAEN<b>DM-slutspil</b></button><button class="tile rdt" id="tnhl" style="width:100%"><i>&#127942;</i>NHL<b>Stanley Cup</b></button><button class="rd" id="cupback">TILBAGE</button></div>
@@ -173,21 +173,27 @@ function setOwner(p){if(foOpen){foOpen=false;ST.fo[p.t]++}puck.owner=p;puck.targ
 /* one-timer: shoot pressed while the puck was on its way; fire straight at goal on contact */
 function oneTimer(p){const gp=goalPoint(p,1,true);shoot(p,.85,gp)}
 function release(p,dx,dy,sp,vz){const[bx,by]=blade(p),m=hyp(dx,dy)||1;dx/=m;dy/=m;puck.owner=null;puck.target=null;puck.tgT=0;puck.x=bx;puck.y=by;puck.vx=dx*sp+p.vx*.3;puck.vy=dy*sp+p.vy*.3;puck.z=.3;puck.vz=vz;puck.lastT=p.t;puck.lastP=p;p.cool=14;p.hold=0;
- puck.ice=[false,false];puck.ice[p.t]=uOf(p.x,p.t)<.5;puck.from=p.t;puck.hum=false;puck.gmiss=null;puck.gr=0;puck.sv=0;puck.kind='';puck.far=false;puck.scr=false}
+ puck.ice=[false,false];puck.ice[p.t]=uOf(p.x,p.t)<.5;puck.from=p.t;puck.hum=false;puck.aimd=0;puck.gmiss=null;puck.gr=0;puck.sv=0;puck.kind='';puck.far=false;puck.scr=false}
 function goalPoint(p,pw,hum){const t=p.t,gx=atkX(t),off=p.y-CY,side=hum&&Math.abs(off)>22?(rnd()<.75?-Math.sign(off):Math.sign(off)):(rnd()<.5?-1:1);return[gx,CY+side*(hum?GWH-4-rnd()*3:GWH-rnd()*14)]}
-function shoot(p,pw,aim,kind){let sideB=0,helped=0;let dx,dy;const I=ctl[0]===p?IN[0]:ctl[1]===p?IN[1]:null;
+/* aiming: how quickly the stick reaches a post (radians), spread of wrist and slapshots (share of half the goal), extra spread and easier saves when pointing far off, how far out the side aim goes */
+const AIM={a:.3,w:.40,s:.54,o:.45,h:.8,b:.6,g:1.1};
+function shoot(p,pw,aim,kind){let sideB=0,helped=0,aimed=0;let dx,dy;const I=ctl[0]===p?IN[0]:ctl[1]===p?IN[1]:null;
  if(aim){dx=aim[0]-p.x;dy=aim[1]-p.y}else{const m=I?hyp(I.x,I.y):0;if(m>.3){dx=I.x;dy=I.y}else{dx=Math.cos(p.fa);dy=Math.sin(p.fa)}
   const gx=atkX(p.t),gdx=gx-p.x,gdy=CY-p.y,dg=hyp(gdx,gdy),ang=Math.acos(clamp((dx*gdx+dy*gdy)/((hyp(dx,dy)||1)*dg),-1,1));
-  // aim assist for human players: a shot roughly toward goal is steered at a corner
-  /* from the side: the more open the angle to the goal, the more the shot is helped onto the net */
-  const open=Math.abs(Math.atan2(gdy,Math.abs(gdx)));sideB=open>.45&&open<1.2?.3:0;
-  if(I&&gdx*TM[p.t].dir>0&&ang<1+sideB&&dg<360){
-   /* a shot aimed on target is left alone. One aimed just wide is helped onto the net, but towards the middle where the goalie stands, so it goes in less often than a good shot */
-   const yg=p.y+dy*(gdx/(dx||1e-6)),onT=Math.abs(yg-CY)<GWH-1.5;
-   if(!onT){const f=clamp(1-ang/(1+sideB),0,1),pr=sideB?.9:clamp(.35+f*.7,0,.95);if(rnd()<pr){const sd=Math.sign(yg-CY)||1,ty=CY+sd*GWH*(.12+rnd()*.38);dx=gx-p.x;dy=ty-p.y;helped=1}}}}
- const aiE=OPT.two?.03+.09*pw:AIERR[OPT.diff]+.06*pw,a=Math.atan2(dy,dx)+(rnd()-.5)*(I?(.02+.04*pw)*(kind=='w'?.75:kind=='s'?2.4:1):aiE)*2;S.shots[p.t]++;did(p,'sh');const lift=rnd()<(kind=='w'?.5:kind=='s'?.2:.35)?1.35:1;
+  const open=Math.abs(Math.atan2(gdy,Math.abs(gdx)));
+  /* your own shots go for the goal when you point roughly that way. The stick picks the side of the net: straight at goal is the middle,
+     a little to one side is that side, further out is towards that post. Around that spot there is always some spread, so no two shots are alike:
+     most are on target, some hit the post or go just wide, a few more when you point far off or fire a slapshot. */
+  const free=m<=.3,lim=free?2.2:dg<200?1.5:clamp(1.5-(dg-200)/160*.5,1,1.5);
+  if(I&&gdx*TM[p.t].dir>3&&dg<(free?300:360)&&ang<lim){const[bx,by]=blade(p),d0=Math.atan2(gdy,gdx);let ao=Math.atan2(dy,dx)-d0;while(ao>PI)ao-=2*PI;while(ao<-PI)ao+=2*PI;ao*=Math.sign(gdx);
+   const b=free?(rnd()-.5)*1.7:clamp(ao/(AIM.a+GWH/dg),-1,1),off=free?0:Math.max(0,ang-.35),sd=GWH*(kind=='s'?AIM.s:AIM.w)*(.85+dg/700)*(1+off*AIM.o),n=(rnd()+rnd()+rnd()+rnd()-2)*1.73;
+   const ty=CY+clamp(b*AIM.b*GWH+n*sd,-GWH-9,GWH+9);dx=gx-bx;dy=ty-by;
+   /* the skater's own speed also moves the puck: aim off for it, so the shot ends where it was meant to */
+   const L=hyp(dx,dy)||1,sp=3.5+pw*2.7+(kind=='s'?.9*pw:0),w=(p.vy*dx-p.vx*dy)/L*.3/sp,ca=Math.atan2(dy,dx)-Math.asin(clamp(w,-.6,.6));dx=Math.cos(ca);dy=Math.sin(ca);
+   aimed=1;sideB=open>.45&&open<1.2?.3:0;helped=!free&&rnd()<off*AIM.h}}
+ const aiE=OPT.two?.03+.09*pw:AIERR[OPT.diff]+.06*pw,a=Math.atan2(dy,dx)+(rnd()-.5)*(aimed?0:I?(.02+.04*pw)*(kind=='w'?.75:kind=='s'?2.4:1):aiE)*2;S.shots[p.t]++;did(p,'sh');const lift=rnd()<(kind=='w'?.5:kind=='s'?.2:.35)?1.35:1;
  /* wrist shot: quick, accurate, not the hardest. slapshot: the hardest, but wilder and the goalie sees it coming from far out */
- release(p,Math.cos(a),Math.sin(a),(I?3.5:3.1)+pw*2.7+(kind=='s'?.9*pw:0),(.3+pw*.85)*lift);puck.kind=kind||'';puck.scr=!!I&&!aim&&screened(p);puck.far=hyp(atkX(p.t)-p.x,CY-p.y)>150;puck.hum=!!I&&!helped;puck.fromSide=!!I&&sideB>0&&!helped;{const an=Math.atan2(puck.vy,puck.vx),f=an-PI/2,b=Math.sin(f)<-.2&&Math.cos(f)*(p.num%5<2?-1:1)>.25;act(p,kind=='s'?'s':b?'wb':'w',an)}p.swing=10;{const gx=atkX(p.t),vx=puck.vx||1e-6,yg=puck.y+puck.vy*(gx-puck.x)/vx,off=p.y-CY;puck.nearPost=Math.abs(off)>18&&Math.sign(yg-CY)==Math.sign(off)}puck.trail=[];sfx.shot()}
+ release(p,Math.cos(a),Math.sin(a),(I?3.5:3.1)+pw*2.7+(kind=='s'?.9*pw:0),(.3+pw*.85)*lift);puck.kind=kind||'';puck.aimd=aimed;puck.scr=!!I&&!aim&&screened(p);puck.far=hyp(atkX(p.t)-p.x,CY-p.y)>150;puck.hum=!!I&&!helped;puck.fromSide=!!I&&sideB>0&&!helped;{const an=Math.atan2(puck.vy,puck.vx),f=an-PI/2,b=Math.sin(f)<-.2&&Math.cos(f)*(p.num%5<2?-1:1)>.25;act(p,kind=='s'?'s':b?'wb':'w',an)}p.swing=10;{const gx=atkX(p.t),vx=puck.vx||1e-6,yg=puck.y+puck.vy*(gx-puck.x)/vx,off=p.y-CY;puck.nearPost=Math.abs(off)>18&&Math.sign(yg-CY)==Math.sign(off)}puck.trail=[];sfx.shot()}
 /* passing: aim at where the receiver will be, and mark the receiver so they collect it */
 function passTo(p,q,aimx,aimy,soft){let dx,dy,sp;
  if(q){const d=hyp(q.x-p.x,q.y-p.y);sp=soft?clamp(2.3+d*.008,2.5,3.2):clamp(3+d*.012,3.4,5.4);const t=d/sp*LEAD;let tx=q.x+q.vx*t,ty=q.y+q.vy*t;tx=clamp(tx,10,RL-10);ty=clamp(ty,10,RW-10);dx=tx-p.x;dy=ty-p.y}
@@ -281,7 +287,7 @@ function goalie(G){const t=G.t,gd=goal(t),cfg=gcfg(t),q=puck;
  /* a shot across the crease to the far post makes the goalie move sideways, so he covers a bit less */
  /* the near post is the goalie's job: he covers it better; far-post shots across the crease stay harder */
  const cross=q.hum&&q.fromSide&&!q.nearPost?1:0,near=q.nearPost?1:0;
- const R=cfg.r+(hyp(q.x-G.x,q.y-G.y)<28?1.6:0)-(q.hum?1.6:0)-cross+near+(q.kind=='s'?(q.far?2:1):0)-(q.scr?1:0);
+ const R=cfg.r+(hyp(q.x-G.x,q.y-G.y)<28?1.6:0)-(q.hum?1.6:0)+(q.aimd?AIM.g:0)-cross+near+(q.kind=='s'?(q.far?2:1):0)-(q.scr?1:0);
  /* distance from the goalie to the puck's path during this update, so a very hard shot cannot skip past him between two updates */
  let d;{const vx=q.vx,vy=q.vy,L=vx*vx+vy*vy,tt=L>0?clamp(((G.x-q.x)*vx+(G.y-q.y)*vy)/L,0,1):0;d=hyp(q.x+vx*tt-G.x,q.y+vy*tt-G.y)}
  if(d<R){/* each real shot gets one roll: the goalie lets about 1 in 50 through for both teams (more goals), plus the usual extra for your own shots */

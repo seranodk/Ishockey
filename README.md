@@ -2,7 +2,7 @@
 
 Top-down ishockey i retro arkade-stil på en lodret bane. Spillet kører i browseren på både mobil og computer. Det hele ligger i én `index.html` uden afhængigheder.
 
-**Aktuel version: Ishockey 0.27.2 · Udebanetrøjer**
+**Aktuel version: Ishockey 0.28.0 · Bedre skud**
 
 ## Spil som app (fuld skærm)
 Åbn spillet via GitHub Pages på mobilen og vælg **Føj til hjemmeskærm**. I Safari ligger den under Del-knappen, i Chrome under menuen ⋮. Så starter spillet i fuld skærm uden browserlinje, med sit eget ikon, og det kan spilles offline. På Android går spillet også i fuld skærm, når en kamp starter, og der er en knap til fuld skærm i hovedmenuen. Du kan spille med telefonen både på højkant og på tværs.
@@ -36,6 +36,13 @@ Sværhedsgrad (Let/Normal/Svær) · Periodelængde (1–3 min) · Icing og offsi
 
 ## Versioner
 Navngivning: **Ishockey 0.x.x · Navn**. En større ændring hæver første x, en mindre ændring hæver andet x, og hver version får et navn. Hver version udkommer både som HTML (`index.html` og `game.html`, og som `ishockey-0.x.x.html`) og som artifact, og versionsnummeret står i titlen på begge.
+
+### Ishockey 0.28.0 · Bedre skud
+- **Skud går mod målet:** peger du nogenlunde mod målet, rammer skuddet mål eller tæt på. Det gælder op til cirka 85 grader skævt tæt på mål og lidt mindre på lang afstand.
+- **Joysticket vælger side:** peger du lige på målet, går skuddet mod midten. Peger du til en side, går det mod den side af målet.
+- **Variation:** hvert skud lander lidt forskelligt. Nogle rammer stolpen eller går lige forbi, og slagskud spreder mere end håndledsskud.
+- **Uden joystick:** er du tæt nok på og vendt mod målet, går skuddet et tilfældigt sted i målet.
+- Målmanden er justeret, så der ikke bliver scoret for let. Peger du væk fra målet, går pucken stadig den vej.
 
 ### Ishockey 0.27.2 · Udebanetrøjer
 - Ligner de to holds trøjer hinanden, spiller udeholdet i udebanetrøje. Det gælder alle hold i Metal Ligaen, NHL og Fantasihold.
