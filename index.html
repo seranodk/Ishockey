@@ -12,7 +12,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);box-sizing:border-box;height:100%}</style>
-<title>Ishockey 0.27.0</title>
+<title>Ishockey 0.27.1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -71,7 +71,7 @@ small{font-size:9px;line-height:1.9;opacity:.9}.ct{text-align:left;max-width:380
 <div id="tc"><div id="zoneL"></div><div id="joy" class="idle"><i></i></div><div class="tb" id="bA">SKYD</div><div class="tb" id="bB">PASS</div><div class="tb" id="bP">II</div></div>
 <div id="pause"><div class="pg"><div class="hd" style="width:100%;box-sizing:border-box">PAUSE</div><button class="bb" id="pres">FORTSÆT</button><button class="rd" id="pquit">AFSLUT KAMP</button></div></div>
 <div id="menu">
-<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.27.0 · Nye figurer og ny is</small><div id="res"></div>
+<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.27.1 · Spilbare medspillere</small><div id="res"></div>
 <button class="gb" id="btnFS" hidden>FULD SKÆRM</button><div class="grid"><button class="tile gr" id="topt" style="grid-column:1/3"><i>&#9881;</i>INDSTILLINGER</button><button class="tile" id="t1p"><i>&#127954;</i>KAMP</button><button class="tile" id="t2p"><i>&#128101;</i>2 SPILLERE</button><button class="tile rdt" id="tcup" style="grid-column:1/3"><i>&#127942;</i>TURNERINGER<b>Metal Liga · NHL</b></button><button class="tile bl" id="thur" style="grid-column:1/3"><i>&#127922;</i>HURTIG KAMP</button></div><small id="installHint" hidden>Spil i fuld skærm som en app: åbn spillet i Safari eller Chrome og vælg Føj til hjemmeskærm.</small></div>
 <div class="pg" id="pg-sel"><div class="hd" id="cname">VÆLG HOLD</div><div class="row"><span>LIGA</span><select id="lg"></select></div><div class="row"><span id="lab0">DIG</span><select id="s0"></select><div class="kit" id="k0"><i></i></div></div><div class="row"><span id="lab1">MOD</span><select id="s1"></select><div class="kit" id="k1"><i></i></div></div><small id="keys2" class="ct" hidden>SP1: piletaster + Æ skyd, Ø pass<br>SP2: WASD + F skyd, G pass</small><button class="gb" id="rnd">TILFÆLDIGE HOLD</button><button class="gb" id="oset">INDSTILLINGER</button><button class="bb" id="go">START KAMP</button><button class="rd" id="back">TILBAGE</button></div>
 <div class="pg" id="pg-cup"><div class="hd">TURNERINGER</div><button class="tile rdt" id="tdk" style="width:100%"><i>&#127942;</i>METAL LIGAEN<b>DM-slutspil</b></button><button class="tile rdt" id="tnhl" style="width:100%"><i>&#127942;</i>NHL<b>Stanley Cup</b></button><button class="rd" id="cupback">TILBAGE</button></div>
@@ -197,9 +197,9 @@ function shoot(p,pw,aim,kind){let sideB=0,helped=0;let dx,dy;const I=ctl[0]===p?
  release(p,Math.cos(a),Math.sin(a),(I?3.5:3.1)+pw*2.7+(kind=='s'?.9*pw:0),(.3+pw*.85)*lift);puck.kind=kind||'';puck.scr=!!I&&!aim&&screened(p);puck.far=hyp(atkX(p.t)-p.x,CY-p.y)>150;puck.hum=!!I&&!helped;puck.fromSide=!!I&&sideB>0&&!helped;{const an=Math.atan2(puck.vy,puck.vx),f=an-PI/2,b=Math.sin(f)<-.2&&Math.cos(f)*(p.num%5<2?-1:1)>.25;act(p,kind=='s'?'s':b?'wb':'w',an)}p.swing=10;{const gx=atkX(p.t),vx=puck.vx||1e-6,yg=puck.y+puck.vy*(gx-puck.x)/vx,off=p.y-CY;puck.nearPost=Math.abs(off)>18&&Math.sign(yg-CY)==Math.sign(off)}puck.trail=[];sfx.shot()}
 /* passing: aim at where the receiver will be, and mark the receiver so they collect it */
 function passTo(p,q,aimx,aimy,soft){let dx,dy,sp;
- if(q){const d=hyp(q.x-p.x,q.y-p.y);sp=soft?clamp(2.3+d*.008,2.5,3.2):clamp(3+d*.012,3.4,5.4);const t=d/sp*.8;let tx=q.x+q.vx*t,ty=q.y+q.vy*t;tx=clamp(tx,10,RL-10);ty=clamp(ty,10,RW-10);dx=tx-p.x;dy=ty-p.y}
+ if(q){const d=hyp(q.x-p.x,q.y-p.y);sp=soft?clamp(2.3+d*.008,2.5,3.2):clamp(3+d*.012,3.4,5.4);const t=d/sp*LEAD;let tx=q.x+q.vx*t,ty=q.y+q.vy*t;tx=clamp(tx,10,RL-10);ty=clamp(ty,10,RW-10);dx=tx-p.x;dy=ty-p.y}
  else{dx=aimx;dy=aimy;sp=3.6}
- release(p,dx,dy,sp,0);if(q){puck.target=q;puck.tgT=110}if(!p.gk){const an=Math.atan2(puck.vy,puck.vx);let r=an-p.fa;while(r>PI)r-=2*PI;while(r<-PI)r+=2*PI;const f=an-PI/2,far=q?hyp(q.x-p.x,q.y-p.y):99;const rh=p.num%5<2?-1:1;act(p,r*rh>.5||Math.sin(f)<-.2&&Math.cos(f)*rh>.25?'pb':far<70?'pk':'p',an)}sfx.pass()}
+ release(p,dx,dy,sp,0);if(!q&&!soft){/* nobody in that direction: the teammate who gets to it first goes for it */let bk=100;for(const m of sk(p.t)){if(m===p||m.down>0||m.dive>0)continue;const r=reach(m);if(r[0]<bk){bk=r[0];q=m}}}if(q){puck.target=q;puck.tgT=110}{const I=IN[p.t];if(I)I.ps={x:I.x,y:I.y,n:S.cf}}if(!p.gk){const an=Math.atan2(puck.vy,puck.vx);let r=an-p.fa;while(r>PI)r-=2*PI;while(r<-PI)r+=2*PI;const f=an-PI/2,far=q?hyp(q.x-p.x,q.y-p.y):99;const rh=p.num%5<2?-1:1;act(p,r*rh>.5||Math.sin(f)<-.2&&Math.cos(f)*rh>.25?'pb':far<70?'pk':'p',an)}sfx.pass()}
 function laneBlocked(p,m,rad){for(const e of sk(1-p.t)){const ex=e.x-p.x,ey=e.y-p.y,vx=m.x-p.x,vy=m.y-p.y,L=vx*vx+vy*vy||1,tt=clamp((ex*vx+ey*vy)/L,0,1);if(tt<=0||tt>=1)continue;if(hyp(p.x+vx*tt-e.x,p.y+vy*tt-e.y)<rad)return true}return false}
 function openness(m){let o=1e9;for(const e of sk(1-m.t))o=Math.min(o,hyp(e.x-m.x,e.y-m.y));return o}
 function mate(p,dx,dy){const m0=hyp(dx,dy)||1;dx/=m0;dy/=m0;
@@ -306,11 +306,27 @@ function formation(p,mode){const t=p.t,pu=uOf(mode=='def'&&p.role!='LD'&&p.role!
  else{if(r=='LD'||r=='RD'){const deep=pu<.36;u=deep?clamp(pu*.5,.07,.17):clamp(pu*.55,.07,.4);v=.5+(pv-.5)*(deep?.5:.7)+(r=='LD'?-1:1)*(deep?.09:.14)}else if(r=='C'){u=clamp(pu*.85,.15,.6);v=.5+(pv-.5)*.5}else{u=clamp(pu*.9,.2,.72);v=(r=='LW'?.2:.8)+(pv-.5)*.3}}
  return[clamp(xOf(u,t),22,RL-22),clamp(v,.06,.94)*RW]}
 function goTo(p,tx,ty,f){const dx=tx-p.x,dy=ty-p.y,d=hyp(dx,dy);const k=clamp(d/16,0,1)*f;if(d<1.5){p.ix=p.iy=0;return}p.ix=dx/d*k;p.iy=dy/d*k}
-function meetPuck(p,f){const q=puck,L=hyp(p.x-q.x,p.y-q.y)/3;goTo(p,q.x+q.vx*L,q.y+q.vy*L,f)}
+/* the first point on the puck's way that this player can reach in time: [updates, x, y] */
+function reach(p,vx,vy){const q=puck;let x=q.x,y=q.y;vx=vx??q.vx;vy=vy??q.vy;for(let k=1;k<=110;k++){x+=vx;y+=vy;vx*=.993;vy*=.993;if(x<3||x>RL-3){vx*=-.5;x=clamp(x,3,RL-3)}if(y<3||y>RW-3){vy*=-.5;y=clamp(y,3,RW-3)}if(hyp(x-p.x,y-p.y)-7<=1.75*Math.max(0,k-5))return[k,x,y]}return[111,x,y]}
+/* skate to the pass, not after it: go for the point where he meets it, and lean towards the puck so he comes to it instead of waiting */
+function meetPuck(p,f){const q=puck,r=reach(p),d=hyp(q.x-p.x,q.y-p.y)||1,sp=hyp(q.vx,q.vy),on=Math.abs((p.x-q.x)*q.vy-(p.y-q.y)*q.vx)/(sp||1);
+ if(sp>1&&on<5&&(p.x-q.x)*q.vx+(p.y-q.y)*q.vy>0){/* already on its line: come towards it */p.ix=(q.x-p.x)/d*f*.8;p.iy=(q.y-p.y)/d*f*.8;return}
+ const dx=r[1]-p.x,dy=r[2]-p.y,m=hyp(dx,dy);if(m<2){goTo(p,q.x,q.y,f);return}const ux=dx/m*.7+(q.x-p.x)/d*.3,uy=dy/m*.7+(q.y-p.y)/d*.3,n=hyp(ux,uy)||1;p.ix=ux/n*f;p.iy=uy/n*f}
+/* where to stand to be an option for the man with the puck: near the place in the formation, with a free line to the puck and room to the opponents.
+   Looked at again a few times a second, and he keeps his spot unless another one is clearly better */
+function getOpen(p,tx,ty){const c=puck.owner;if(!c||c===p)return[tx,ty];if(p.go&&S.cf<p.goT&&p.goC===c)return[tx+p.go[0],ty+p.go[1]];
+ const score=(ox,oy)=>{const x=clamp(tx+ox,16,RL-16),y=clamp(ty+oy,16,RW-16),d=hyp(x-c.x,y-c.y);let near=60,s=-hyp(ox,oy)*.22;for(const e of sk(1-p.t))near=Math.min(near,hyp(e.x+e.vx*8-x,e.y+e.vy*8-y));
+  s+=Math.min(near,34)*1.1;if(laneBlocked(c,{x,y},12))s-=60;if(d<42)s-=(42-d)*1.1;if(d>190)s-=(d-190)*.3;for(const m of sk(p.t))if(m!==p&&m!==c){const e=hyp(m.x-x,m.y-y);if(e<34)s-=34-e}
+  s-=hyp(x-p.x,y-p.y)*.12;return s};
+ let b=[0,0],bs=score(0,0);const o0=p.go&&p.goC===c?p.go:null;if(o0){const v=score(o0[0],o0[1])+9;if(v>bs){bs=v;b=o0}}
+ for(const r of[26,52,80])for(let i=0;i<8;i++){const a=i*PI/4+(r>30?PI/8:0),ox=Math.cos(a)*r,oy=Math.sin(a)*r,v=score(ox,oy);if(v>bs){bs=v;b=[ox,oy]}}
+ p.go=b;p.goC=c;p.goT=S.cf+14+rr(8);return[tx+b[0],ty+b[1]]}
 /* a carrier inside our half of the zone, between the face-off dots, on his way to the net */
 function slotThreat(c,t){if(!c||c.t==t||c.gk)return false;const gd=goal(t),fw=(c.x-gd.gx)*gd.face;return fw>0&&fw<215&&Math.abs(c.y-CY)<78}
 /* each time a carrier gets the puck it is decided once whether the defence closes the slot on him; about half the time it does */
 let SLOT={c:null,on:false};function slotOn(c){if(SLOT.c!==c||SLOT.k!==S.cf-1&&S.cf-SLOT.k>1){SLOT.on=rnd()<SG[8]}SLOT.c=c;SLOT.k=S.cf;return SLOT.on}
+const LEAD=.5;/* how much of his speed a pass is aimed ahead of the receiver: he turns towards it himself */
+let OPENT=[1,0];
 function aiSkater(p){const t=p.t,q=puck;p.spr=0;
  if(S.gkHold&&S.gkHold.G.t==t&&(p.role=='LD'||p.role=='RD')){const gd=goal(t),sy=p.role=='LD'?-1:1;goTo(p,gd.gx+gd.face*48,CY+sy*82,1);return}
  if(p.dive>0){p.ix=p.iy=0;return}
@@ -337,7 +353,7 @@ function aiSkater(p){const t=p.t,q=puck;p.spr=0;
  p.bc=0;if(!mine&&!pass&&(p.role=='C'||p.role=='LW'||p.role=='RW')&&uOf(p.x,t)>uOf(q.x,t)-.04&&(theirs||q.vx*TM[t].dir<-.5))p.bc=1;
  let[tx,ty]=formation(p,mine||pass?'att':'def');
  for(const m of sk(t)){if(m===p)continue;const dx=p.x-m.x,dy=p.y-m.y,dd=hyp(dx,dy);if(dd<18&&dd>.1){tx+=dx/dd*(18-dd)*.8;ty+=dy/dd*(18-dd)*.8}}
- goTo(p,tx,ty,mine?.9:1)}
+ if(OPENT[t]&&mine&&puck.owner&&!puck.owner.gk){[tx,ty]=getOpen(p,tx,ty);goTo(p,clamp(tx,16,RL-16),clamp(ty,16,RW-16),1);return}goTo(p,tx,ty,mine?.9:1)}
 function aiCarrier(p){const t=p.t,d=TM[t].dir,gx=atkX(t),dg=hyp(gx-p.x,CY-p.y),u=uOf(p.x,t);p.dt--;
  let pr=1e9,pe=null;for(const e of sk(1-t)){const dd=hyp(e.x-p.x,e.y-p.y);if(dd<pr){pr=dd;pe=e}}
  let tx=gx-d*46,ty=CY+(p.y<CY?-1:1)*clamp(24-Math.abs(p.y-CY)*.05,6,24);if(u<.55){tx=p.x+d*70;ty=p.y+(CY-p.y)*.3}
@@ -397,8 +413,10 @@ function pickCtl(){for(const t of[0,1]){if(OPT.auto||(t==1&&!OPT.two)){ctl[t]=nu
 function humanStep(p,I){if(p.dive>0){p.ix=p.iy=0;p.hold=0;return}/* sprint: held while there is energy left; it has to recover to a quarter before a new sprint can start */
  p.en=p.en==null?1:p.en;if(I.c&&(p.spr||p.en>.25))p.spr=p.en>0?1:0;else p.spr=0;
  let m=hyp(I.x,I.y);if(m>1){p.ix=I.x/m;p.iy=I.y/m}else if(m>.15){p.ix=I.x;p.iy=I.y}else{p.ix=p.iy=0}
- // receiving a pass with no stick input: skate to meet the puck automatically
- if(puck.target===p&&!puck.owner&&m<.15)meetPuck(p,.9);
+ /* receiving a pass: he skates to the puck by himself. The stick still points where the pass was aimed, so it is ignored until it is
+    let go or turned; after that it only bends his way, so he never skates away from a pass that is coming to him */
+ if(I.ps){const o=I.ps,om=hyp(o.x,o.y);if(S.cf-o.n>120||m<.15||om<.15||(I.x*o.x+I.y*o.y)/(m*om)<.6)I.ps=null}
+ if(!puck.owner&&!puck.held&&puck.net==null&&puck.lastT==p.t&&(puck.target===p||I.ps)){const ux=p.ix,uy=p.iy,free=m>=.15&&!I.ps;meetPuck(p,1);if(free){p.ix=p.ix*.7+ux*.3;p.iy=p.iy*.7+uy*.3}}
  const own=puck.owner===p;
  // A: with the puck it only shoots (hold to charge, release to shoot); without the puck it checks
  if(I.aP){const c=ctxOf(p);if(c=='shoot')p.hold=1;else if(c=='direct')p.fb=34;else if(c=='dive')startDive(p);else doCheck(p,true)}
