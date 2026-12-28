@@ -2,7 +2,7 @@
 
 Top-down ishockey i retro arkade-stil på en lodret bane. Spillet kører i browseren på både mobil og computer. Det hele ligger i én `index.html` uden afhængigheder.
 
-**Aktuel version: Ishockey 0.26.0 · Statistik**
+**Aktuel version: Ishockey 0.27.0 · Nye figurer og ny is**
 
 ## Spil som app (fuld skærm)
 Åbn spillet via GitHub Pages på mobilen og vælg **Føj til hjemmeskærm**. I Safari ligger den under Del-knappen, i Chrome under menuen ⋮. Så starter spillet i fuld skærm uden browserlinje, med sit eget ikon, og det kan spilles offline. På Android går spillet også i fuld skærm, når en kamp starter, og der er en knap til fuld skærm i hovedmenuen. Du kan spille med telefonen både på højkant og på tværs.
@@ -36,6 +36,17 @@ Sværhedsgrad (Let/Normal/Svær) · Periodelængde (1–3 min) · Icing og offsi
 
 ## Versioner
 Navngivning: **Ishockey 0.x.x · Navn**. En større ændring hæver første x, en mindre ændring hæver andet x, og hver version får et navn. Hver version udkommer både som HTML (`index.html` og `game.html`, og som `ishockey-0.x.x.html`) og som artifact, og versionsnummeret står i titlen på begge.
+
+### Ishockey 0.27.0 · Nye figurer og ny is
+Udseendet er tegnet om. Banen, farten og reglerne er de samme.
+- **Spillere:** nye figurer med rigtigt skøjteløb set fra alle vinkler. Der er både venstre- og højrehåndede spillere.
+- **Skud:** ved håndledsskud trækkes staven lidt tilbage ude i siden, mens knappen holdes nede. Holdes den længere, bliver det et slagskud.
+- **Afleveringer:** lang aflevering, kort vrik med håndleddet og baghånd. Spillet vælger ud fra afstand og retning.
+- **Fald og redninger:** nye bevægelser, når spillere tackles eller kaster sig, og når målmanden redder.
+- **Is:** tegnet i skærmens opløsning med blank overflade, der spejler lamper, bander og spillere.
+- **Mål:** målene har fået dybde, og pucken ligger inde i nettet, når der er scoret.
+- **Tilskuere:** nye tilskuere med trøjer, huer, halstørklæder og flag, der jubler ved mål.
+- **Hastighed:** på langsomme telefoner slår spillet selv genskin og spejlinger fra.
 
 ### Ishockey 0.26.0 · Statistik
 - I pauserne og efter kampen kommer der et kort med skud på mål, redninger, tacklinger, face-offs og tid i angreb for begge hold.
