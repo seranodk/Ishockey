@@ -2,7 +2,7 @@
 
 Top-down ishockey i retro arkade-stil på en lodret bane. Spillet kører i browseren på både mobil og computer. Det hele ligger i én `index.html` uden afhængigheder.
 
-**Aktuel version: Ishockey 0.31.0 · Lyde fra isen**
+**Aktuel version: Ishockey 0.31.1 · Tungere puck**
 
 ## Spil som app (fuld skærm)
 Åbn spillet via GitHub Pages på mobilen og vælg **Føj til hjemmeskærm**. I Safari ligger den under Del-knappen, i Chrome under menuen ⋮. Så starter spillet i fuld skærm uden browserlinje, med sit eget ikon, og det kan spilles offline. På Android går spillet også i fuld skærm, når en kamp starter, og der er en knap til fuld skærm i hovedmenuen. Du kan spille med telefonen både på højkant og på tværs.
@@ -36,6 +36,11 @@ Sværhedsgrad (Let/Normal/Svær) · Periodelængde (1–3 min) · Icing og offsi
 
 ## Versioner
 Navngivning: **Ishockey 0.x.x · Navn**. En større ændring hæver første x, en mindre ændring hæver andet x, og hver version får et navn. Hver version udkommer både som HTML (`index.html` og `game.html`, og som `ishockey-0.x.x.html`) og som artifact, og versionsnummeret står i titlen på begge.
+
+### Ishockey 0.31.1 · Tungere puck
+- Pucken lyder ikke længere som en bordtennisbold: modtagninger, afleveringer, stave mod stave og dommerens indkast er dybere, rundere og lavere, med et blødt gummidunk under.
+- De små tik, når en spiller fører pucken, er meget svagere og sjældnere.
+- Banden har lidt mere tyngde. Skud, redninger og mållyde er ikke ændret.
 
 ### Ishockey 0.31.0 · Lyde fra isen
 - Skøjter, stop, stave, afleveringer, håndledsskud, slagskud, bander, glas, stolper, benskinner, handsker, net, tacklinger, fløjter, sirene og målhorn er nu optagelser fra rigtig ishockey og ishaller. 2-8 forskellige optagelser af de fleste lyde, så de ikke gentager sig.

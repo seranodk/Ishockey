@@ -28,5 +28,28 @@ for i,k in enumerate((2,3)): crowd(f'maal{i+1}',f'Roar {k}',0,8.6,.02,1.6,.25,64
 def loop(n,f,a,T,xf,rms,br):# seamless: the end melts into the beginning, with a little to spare on both sides for the mp3 edges
     x=ld(H+f+'.ogg');A=int(a*SR);t=int(T*SR);k=int(xf*SR);p=x[A:A+t].copy();q=np.linspace(0,1,k);p[:k]=p[:k]*np.sqrt(q)+x[A+t:A+t+k]*np.sqrt(1-q);y=np.concatenate([p[-int(.15*SR):],p,p[:int(.25*SR)]]);ud(n,np.clip(y/np.sqrt((y**2).mean())*rms,-.98,.98),br);print(n,T)
 loop('hal','Murmur 1',10,20,2.5,.16,56);loop('jubel','Cheer 1',2,12,2.5,.20,56)
+# puck on stick: the takes are thin and bright with nothing below 500 Hz and sound like table tennis. Tuned down, the click rounded off,
+# and the soft thud of a puck in a pad (also a recording) laid underneath for weight
+def flt(x,lo,hi,p=2):
+    X=np.fft.rfft(x,len(x)+4096);F=np.fft.rfftfreq(len(x)+4096,1/SR)+1e-9
+    if hi:X=X/np.sqrt(1+(F/hi)**(2*p))
+    if lo:X=X/np.sqrt(1+(lo/F)**(2*p))
+    return np.fft.irfft(X)[:len(x)]
+def rate(x,r): return np.interp(np.arange(0,len(x)-1,r),np.arange(len(x)),x)
+def cut(f):
+    x=ld(H+f+'.ogg');e=np.abs(x);k=np.argmax(e>e.max()*.12);return x[max(0,k-int(.004*SR)):]
+def puck(n,src,body,sec,r,hi,w,br=56,att=.0025):
+    for i,s in enumerate(src):
+        x=flt(rate(cut(s),r),110,hi);x=x/np.abs(x).max();x=np.tanh(1.8*x)/np.tanh(1.8)
+        b=flt(rate(cut(body[i%len(body)]),1.12-.06*(i%3)),170,820);b=b/np.abs(b).max()
+        L=int(sec*SR);y=np.zeros(L);y[:min(L,len(x))]+=x[:L]*(1-w);m=min(L,len(b));y[:m]+=b[:m]*w
+        k=int(att*SR);y[:k]*=np.linspace(0,1,k);f=int(L*.55);y[-f:]*=np.linspace(1,0,f)**1.6;ud(f'{n}{i+1}',y/np.abs(y).max()*.85,br)
+PS=R('Pad Soft',1,2,3,4);BS=R('Block Soft',1,2,3)
+puck('tap',R('Receive',1,2,3,4,5,6),PS,.34,.66,1500,.58)
+puck('drib',R('Receive',3,4,5,6),PS,.22,.62,900,.5,48,.006)
+puck('pas',R('Pass',1,2,3,5,6,7),PS+BS,.5,.68,1500,.55)
+puck('klik_',R('Clash Hard',1,5,6,7),PS,.4,.68,1900,.48)
+puck('drop',R('Drop',1,2,3),PS,.5,.70,1600,.52)
+puck('bande',R('Boards',1,2,4,5,6,7),R('Boards Soft',1,3),.85,.90,3200,.35,64)
 for n in('klap','tromme','sang','klik'): shutil.copy(OLD+n+'.mp3',O);tot[n]=os.path.getsize(O+n+'.mp3')
 print(len(tot),sum(tot.values())/1024,'KB')
