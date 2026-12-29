@@ -15,7 +15,7 @@ R=lambda b,*k:[f'{b} {i}' for i in k]
 takes('sk',R('Stride',1,2,3,4,5,6,7,8),.32,56,skip=False,fade=.15);takes('stop',R('Stop',1,2,3,4,5),.95,64,skip=False)
 takes('tap',R('Receive',1,2,3,4,5,6),.34);takes('pas',R('Pass',1,2,3,5,6,7),.5);takes('wrist',R('WristShot',1,2,3,4,5),.7,64);takes('slap',R('SlapShot',1,2,3,4,5),.95,64)
 takes('bande',R('Boards',1,2,4,5,6,7),.85,64);takes('bloed',R('Boards Soft',1,2,3),.55);takes('glas',R('Glass',1,2,3,4),1.05,64)
-takes('stolpe',['Post 1','Post 2','Post 3','Crossbar 1'],1.7,64);takes('pude',R('Pad Hard',1,2,3,4),.6);takes('handske',R('Glove Hard',1,2,3,4),.6);takes('net',R('Net Hard',1,2,3),.95)
+takes('pude',R('Pad Hard',1,2,3,4),.6);takes('handske',R('Glove Hard',1,2,3,4),.6);takes('net',R('Net Hard',1,2,3),.95)
 takes('takl',['Hit 1','Hit 2','Hit 3','Hit 4','Crash 3','Crash 4'],1.35,64);takes('stoed',R('Bump',1,2,3),.4,fade=.2);takes('fald',R('Hit Soft',1,2),.8);takes('klik_',R('Clash Hard',1,5,6,7),.4);takes('drop',R('Drop',1,2,3),.5)
 takes('floejt',['Whistle 1'],1.7,64);takes('floejtk',R('Whistle',2,3),1.2,64);takes('sirene',['Buzzer 1'],2.6,64,fade=.2)
 x=ld(H+'Horn 1.ogg')[int(.22*SR):];x[:int(.05*SR)]*=np.linspace(0,1,int(.05*SR));ud('horn',x/np.abs(x).max()*.92,72)
@@ -51,5 +51,11 @@ puck('pas',R('Pass',1,2,3,5,6,7),PS+BS,.5,.68,1500,.55)
 puck('klik_',R('Clash Hard',1,5,6,7),PS,.4,.68,1900,.48)
 puck('drop',R('Drop',1,2,3),PS,.5,.70,1600,.52)
 puck('bande',R('Boards',1,2,4,5,6,7),R('Boards Soft',1,3),.85,.90,3200,.35,64)
+# the post: only the real recording of a puck on a goalpost (the other takes were loose pipes that rang like a bell). A hard knock first, then a short dead clang
+def post(n,src,r,knock,T,hi):
+    x=rate(cut(src),r);x=flt(x,260,hi);t=np.arange(len(x))/SR;x=x/np.abs(x).max()*np.exp(-np.maximum(0,t-.03)/T)
+    b=flt(cut(knock),160,3800);m=int(.11*SR);b=b[:m]/np.abs(b[:m]).max()*np.linspace(1,0,m)**1.5
+    L=int(.62*SR);y=np.zeros(L);y[:min(L,len(x))]+=x[:L]*.62;y[:m]+=b*.55;f=int(.25*SR);y[-f:]*=np.linspace(1,0,f)**1.5;ud(n,y/np.abs(y).max()*.92,64)
+post('stolpe1','Post 2',1.0,'SlapShot 2',.17,6500);post('stolpe2','Post 3',1.07,'SlapShot 1',.15,6500);post('stolpe3','Post 2',.92,'Boards 2',.19,6000);post('stolpe4','Post 3',.98,'SlapShot 4',.16,6500)
 for n in('klap','tromme','sang','klik'): shutil.copy(OLD+n+'.mp3',O);tot[n]=os.path.getsize(O+n+'.mp3')
 print(len(tot),sum(tot.values())/1024,'KB')
