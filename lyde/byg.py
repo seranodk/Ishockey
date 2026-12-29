@@ -51,11 +51,9 @@ puck('pas',R('Pass',1,2,3,5,6,7),PS+BS,.5,.68,1500,.55)
 puck('klik_',R('Clash Hard',1,5,6,7),PS,.4,.68,1900,.48)
 puck('drop',R('Drop',1,2,3),PS,.5,.70,1600,.52)
 puck('bande',R('Boards',1,2,4,5,6,7),R('Boards Soft',1,3),.85,.90,3200,.35,64)
-# the post: only the real recording of a puck on a goalpost (the other takes were loose pipes that rang like a bell). A hard knock first, then a short dead clang
-def post(n,src,r,knock,T,hi):
-    x=rate(cut(src),r);x=flt(x,260,hi);t=np.arange(len(x))/SR;x=x/np.abs(x).max()*np.exp(-np.maximum(0,t-.03)/T)
-    b=flt(cut(knock),160,3800);m=int(.11*SR);b=b[:m]/np.abs(b[:m]).max()*np.linspace(1,0,m)**1.5
-    L=int(.62*SR);y=np.zeros(L);y[:min(L,len(x))]+=x[:L]*.62;y[:m]+=b*.55;f=int(.25*SR);y[-f:]*=np.linspace(1,0,f)**1.5;ud(n,y/np.abs(y).max()*.92,64)
-post('stolpe1','Post 2',1.0,'SlapShot 2',.17,6500);post('stolpe2','Post 3',1.07,'SlapShot 1',.15,6500);post('stolpe3','Post 2',.92,'Boards 2',.19,6000);post('stolpe4','Post 3',.98,'SlapShot 4',.16,6500)
+# the post: the recording of a shot ringing off a goalpost on a rink (Freesound 826197), left exactly as it is: no filter, no layers. Only the speed differs by 2 %
+def post(n,r):
+    x=ld(H+'Post 2.ogg');x=x if r==1 else rate(x,r);f=int(.12*SR);x=x.copy();x[-f:]*=np.linspace(1,0,f);ud(n,x/np.abs(x).max()*.95,96)
+post('stolpe1',1);post('stolpe2',.98);post('stolpe3',1.02)
 for n in('klap','tromme','sang','klik'): shutil.copy(OLD+n+'.mp3',O);tot[n]=os.path.getsize(O+n+'.mp3')
 print(len(tot),sum(tot.values())/1024,'KB')
