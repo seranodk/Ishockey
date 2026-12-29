@@ -1,4 +1,4 @@
-<title>Ishockey 0.33.0</title>
+<title>Ishockey 0.33.1</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -57,7 +57,7 @@ small{font-size:9px;line-height:1.9;opacity:.9}.ct{text-align:left;max-width:380
 <div id="tc"><div id="zoneL"></div><div id="joy" class="idle"><i></i></div><div class="tb" id="bA">SKYD</div><div class="tb" id="bB">PASS</div><div class="tb" id="bP">II</div></div>
 <div id="pause"><div class="pg"><div class="hd" style="width:100%;box-sizing:border-box">PAUSE</div><button class="bb" id="pres">FORTSÆT</button><button class="rd" id="pquit">AFSLUT KAMP</button></div></div>
 <div id="menu">
-<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.33.0 · Stolpe ind</small><div id="res"></div>
+<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.33.1 · Over målet</small><div id="res"></div>
 <button class="gb" id="btnFS" hidden>FULD SKÆRM</button><div class="grid"><button class="tile gr" id="topt" style="grid-column:1/3"><i>&#9881;</i>INDSTILLINGER</button><button class="tile" id="t1p"><i>&#127954;</i>KAMP</button><button class="tile" id="t2p"><i>&#128101;</i>2 SPILLERE</button><button class="tile rdt" id="tcup" style="grid-column:1/3"><i>&#127942;</i>TURNERINGER<b>Metal Liga · NHL</b></button><button class="tile bl" id="thur" style="grid-column:1/3"><i>&#127922;</i>HURTIG KAMP</button></div><small id="installHint" hidden>Spil i fuld skærm som en app: åbn spillet i Safari eller Chrome og vælg Føj til hjemmeskærm.</small></div>
 <div class="pg" id="pg-sel"><div class="hd" id="cname">VÆLG HOLD</div><div class="row"><span>LIGA</span><select id="lg"></select></div><div class="row"><span id="lab0">DIG</span><select id="s0"></select><div class="kit" id="k0"><i></i></div></div><div class="row"><span id="lab1">MOD</span><select id="s1"></select><div class="kit" id="k1"><i></i></div></div><small id="keys2" class="ct" hidden>SP1: piletaster + Æ skyd, Ø pass<br>SP2: WASD + F skyd, G pass</small><button class="gb" id="rnd">TILFÆLDIGE HOLD</button><button class="gb" id="oset">INDSTILLINGER</button><button class="bb" id="go">START KAMP</button><button class="rd" id="back">TILBAGE</button></div>
 <div class="pg" id="pg-cup"><div class="hd">TURNERINGER</div><button class="tile rdt" id="tdk" style="width:100%"><i>&#127942;</i>METAL LIGAEN<b>DM-slutspil</b></button><button class="tile rdt" id="tnhl" style="width:100%"><i>&#127942;</i>NHL<b>Stanley Cup</b></button><button class="rd" id="cupback">TILBAGE</button></div>
@@ -331,7 +331,7 @@ const DOTS=[[100,66],[100,206],[540,66],[540,206],[256,66],[256,206],[384,66],[3
 function nearDot(x,y,only){let b=null,bd=1e9;for(let i=0;i<8;i++){if(only=='end'&&i>3)continue;const d=hyp(DOTS[i][0]-x,DOTS[i][1]-y);if(d<bd){bd=d;b=DOTS[i]}}return b}
 /* ---------- whistle / faceoff ---------- */
 function whistle(msg,dot,t){if(S.mode!='play')return;S.gkHold=null;puck.held=null;S.mode='whistle';S.t=t||80;S.msg=msg;S.msgT=t||80;S.fo=dot;puck.owner=null;puck.target=null;sfx.whistle()}
-function placeFO(dx,dy){S.gkHold=null;puck.held=null;puck.safe=0;puck.owner=null;puck.net=null;puck.target=null;puck.tgT=0;puck.x=dx;puck.y=dy;puck.z=puck.vx=puck.vy=puck.vz=0;puck.ice=[false,false];puck.lastP=null;
+function placeFO(dx,dy){S.gkHold=null;puck.held=null;puck.safe=0;puck.owner=null;puck.net=null;puck.target=null;puck.tgT=0;puck.over=0;puck.x=dx;puck.y=dy;puck.z=puck.vx=puck.vy=puck.vz=0;puck.ice=[false,false];puck.lastP=null;
  for(const t of[0,1]){const d=TM[t].dir,pos={C:[-8,0],LW:[-26,-52],RW:[-26,52],LD:[-46,-26],RD:[-46,26]};
   for(const p of sk(t)){const[al,la]=pos[p.role],lat=la*(d>0?1:-1);p.x=clamp(dx+d*al,16,RL-16);p.y=clamp(dy+lat,13,RW-13);p.vx=p.vy=0;p.fa=d>0?0:PI;p.stun=p.cool=p.chk=p.hold=0;p.fb=0;p.down=0;p.dive=0;p.swing=0;p.lean=0;p.mom=0;p.bump=0;p.hitCd=0;p.hitBoost=0;p.hitT=null;p.ix=p.iy=0}
   const gd=goal(t),G=TM[t].gk;G.x=gd.gx+gd.face*5;G.y=CY;G.vx=G.vy=0;G.fa=d>0?0:PI}
@@ -361,10 +361,13 @@ function setOwner(p){if(foOpen){foOpen=false;ST.fo[p.t]++}if(puck.owner!==p)p.go
 /* one-timer: shoot pressed while the puck was on its way; fire straight at goal on contact */
 function oneTimer(p){const gp=goalPoint(p,1,true);shoot(p,.85,gp)}
 function release(p,dx,dy,sp,vz){const[bx,by]=blade(p),m=hyp(dx,dy)||1;dx/=m;dy/=m;puck.owner=null;puck.target=null;puck.tgT=0;puck.x=bx;puck.y=by;puck.vx=dx*sp+p.vx*.3;puck.vy=dy*sp+p.vy*.3;puck.z=.3;puck.vz=vz;puck.lastT=p.t;puck.lastP=p;p.cool=14;p.hold=0;
- puck.ice=[false,false];puck.ice[p.t]=uOf(p.x,p.t)<.5;puck.from=p.t;puck.hum=false;puck.aimd=0;puck.gmiss=null;puck.gr=0;puck.sv=0;puck.kind='';puck.far=false;puck.scr=false}
+ puck.ice=[false,false];puck.ice[p.t]=uOf(p.x,p.t)<.5;puck.from=p.t;puck.hum=false;puck.aimd=0;puck.gmiss=null;puck.gr=0;puck.sv=0;puck.over=0;puck.kind='';puck.far=false;puck.scr=false}
 function goalPoint(p,pw,hum){const t=p.t,gx=atkX(t),off=p.y-CY,side=hum&&Math.abs(off)>22?(rnd()<.75?-Math.sign(off):Math.sign(off)):(rnd()<.5?-1:1);return[gx,CY+side*(hum?GWH-4-rnd()*3:GWH-rnd()*14)]}
 /* aiming: how quickly the stick reaches a post (radians), spread of wrist and slapshots (share of half the goal), extra spread and easier saves when pointing far off, how far out the side aim goes */
 const AIM={a:.3,w:.40,s:.54,o:.45,h:.8,b:.6,g:1.1};
+/* a shot that would go over the bar is kept under it, except now and then */
+const OVER=.22;
+function keepUnder(p){const q=puck,n=(atkX(p.t)-q.x)/(q.vx||1e-6);if(!(n>0&&n<90))return;const z=q.z+q.vz*n-.05*n*(n-1);if(z>NETH-.9&&rnd()>OVER)q.vz=Math.max(.05,(2.6+rnd()*5-q.z+.05*n*(n-1))/n)}
 function shoot(p,pw,aim,kind){let sideB=0,helped=0,aimed=0;let dx,dy;const I=ctl[0]===p?IN[0]:ctl[1]===p?IN[1]:null;
  if(aim){dx=aim[0]-p.x;dy=aim[1]-p.y}else{const m=I?hyp(I.x,I.y):0;if(m>.3){dx=I.x;dy=I.y}else{dx=Math.cos(p.fa);dy=Math.sin(p.fa)}
   const gx=atkX(p.t),gdx=gx-p.x,gdy=CY-p.y,dg=hyp(gdx,gdy),ang=Math.acos(clamp((dx*gdx+dy*gdy)/((hyp(dx,dy)||1)*dg),-1,1));
@@ -381,7 +384,7 @@ function shoot(p,pw,aim,kind){let sideB=0,helped=0,aimed=0;let dx,dy;const I=ctl
    aimed=1;sideB=open>.45&&open<1.2?.3:0;helped=!free&&rnd()<off*AIM.h}}
  const aiE=OPT.two?.03+.09*pw:AIERR[OPT.diff]+.06*pw,a=Math.atan2(dy,dx)+(rnd()-.5)*(aimed?0:I?(.02+.04*pw)*(kind=='w'?.75:kind=='s'?2.4:1):aiE)*2;S.shots[p.t]++;did(p,'sh');const lift=rnd()<(kind=='w'?.5:kind=='s'?.2:.35)?1.35:1;
  /* wrist shot: quick, accurate, not the hardest. slapshot: the hardest, but wilder and the goalie sees it coming from far out */
- release(p,Math.cos(a),Math.sin(a),(I?3.5:3.1)+pw*2.7+(kind=='s'?.9*pw:0),(.3+pw*.85)*lift);puck.kind=kind||'';puck.aimd=aimed;puck.scr=!!I&&!aim&&screened(p);puck.far=hyp(atkX(p.t)-p.x,CY-p.y)>150;puck.hum=!!I&&!helped;puck.fromSide=!!I&&sideB>0&&!helped;{const an=Math.atan2(puck.vy,puck.vx),f=an-PI/2,b=Math.sin(f)<-.2&&Math.cos(f)*(p.num%5<2?-1:1)>.25;act(p,kind=='s'?'s':b?'wb':'w',an)}p.swing=10;{const gx=atkX(p.t),vx=puck.vx||1e-6,yg=puck.y+puck.vy*(gx-puck.x)/vx,off=p.y-CY;puck.nearPost=Math.abs(off)>18&&Math.sign(yg-CY)==Math.sign(off)}puck.trail=[];puck.shotT=S.cf;puck.shotBy=p.t;sfx.shot(p,kind,pw)}
+ release(p,Math.cos(a),Math.sin(a),(I?3.5:3.1)+pw*2.7+(kind=='s'?.9*pw:0),(.3+pw*.85)*lift);keepUnder(p);puck.kind=kind||'';puck.aimd=aimed;puck.scr=!!I&&!aim&&screened(p);puck.far=hyp(atkX(p.t)-p.x,CY-p.y)>150;puck.hum=!!I&&!helped;puck.fromSide=!!I&&sideB>0&&!helped;{const an=Math.atan2(puck.vy,puck.vx),f=an-PI/2,b=Math.sin(f)<-.2&&Math.cos(f)*(p.num%5<2?-1:1)>.25;act(p,kind=='s'?'s':b?'wb':'w',an)}p.swing=10;{const gx=atkX(p.t),vx=puck.vx||1e-6,yg=puck.y+puck.vy*(gx-puck.x)/vx,off=p.y-CY;puck.nearPost=Math.abs(off)>18&&Math.sign(yg-CY)==Math.sign(off)}puck.trail=[];puck.shotT=S.cf;puck.shotBy=p.t;sfx.shot(p,kind,pw)}
 /* passing: aim at where the receiver will be, and mark the receiver so they collect it */
 function passTo(p,q,aimx,aimy,soft){let dx,dy,sp;
  if(q){const d=hyp(q.x-p.x,q.y-p.y);sp=soft?clamp(2.3+d*.008,2.5,3.2):clamp(3+d*.012,3.4,5.4);const t=d/sp*LEAD;let tx=q.x+q.vx*t,ty=q.y+q.vy*t;tx=clamp(tx,10,RL-10);ty=clamp(ty,10,RW-10);dx=tx-p.x;dy=ty-p.y}
@@ -428,6 +431,8 @@ function puckStep(){const q=puck;
  for(const t of[0,1]){const gd=goal(t);for(const yy of[gd.y0,gd.y1]){const dx=q.x-gd.gx,dy=q.y-yy,d=hyp(dx,dy);if(d<2.6&&q.z<NETH+1&&d>.01){const nx=dx/d,ny=dy/d,vn=q.vx*nx+q.vy*ny;if(vn<0){q.vx-=1.45*vn*nx;q.vy-=1.45*vn*ny;q.vx*=.85;q.vy*=.85;q.x=gd.gx+nx*2.7;q.y=yy+ny*2.7;S.spark=12;S.sparkX=gd.gx;S.sparkY=yy;sfx.post(q,Math.abs(vn));S.postT=S.cf;S.postBy=q.lastT}}}}
  // nets
  for(const t of[0,1]){const gd=goal(t),inB=(x,y)=>x>gd.x0&&x<gd.x1&&y>gd.y0&&y<gd.y1,now=inB(q.x,q.y),was=inB(px,py);
+  if(now&&(q.over||!was&&q.z>=NETH)){q.over=1;if(q.z<NETH){q.z=NETH;q.vz=Math.max(.35,Math.abs(q.vz)*.35);q.vx=-gd.face*Math.max(.9,Math.abs(q.vx)*.55);q.vy*=.6}continue}
+  if(!now&&was)q.over=0;
   if(now&&!was){const mouth=gd.face>0?px>=gd.x1:px<=gd.x0;
    if(mouth&&q.z<NETH){if(S.mode=='play'){scoreGoal(t);return}}
    else if(mouth){/* over the bar */}
@@ -661,7 +666,7 @@ function refStep(){const R=REF,tx=clamp(puck.x*.7+RL/2*.3,40,RL-40),ty=clamp(puc
 function update(){S.cf++;crowdStep();if(S.postT&&(S.mode!='play'||S.cf-S.postT>14)){if(S.mode=='play'){S.postT=0;react.near(S.postBy)}else if(S.cf-S.postT>60)S.postT=0}for(const p of ALL)if(p.act&&++p.act.t>90)p.act=null;if(S.card)S.card.t++;trackStep();
  if(S.mode=='menu')return;
  puck.hist.push([puck.x,puck.y]);if(puck.hist.length>40)puck.hist.shift();
- {const q=puck;q.trail=q.trail||[];if(!q.owner&&q.net==null&&hyp(q.vx,q.vy)>3.2){q.trail.push([q.x,q.y,q.z]);if(q.trail.length>7)q.trail.shift()}else if(q.trail.length)q.trail.shift()}
+ {const q=puck;q.trail=q.trail||[];if(!q.owner&&q.net==null&&hyp(q.vx,q.vy)>3.2){q.trail.push([q.x,q.y,q.z]);while(q.trail.length>(q.z>4?16:7))q.trail.shift()}else if(q.trail.length)q.trail.shift()}
  if(S.spark>0)S.spark--;
  if(S.flash>0)S.flash--;if(S.ot1>0)S.ot1--;if(S.hitFx>0)S.hitFx--;if(S.msgT>0)S.msgT--;if(shake>0)shake*=.8;
  if(S.mode=='play'||S.mode=='goal'||S.mode=='whistle'){
@@ -970,8 +975,12 @@ function iceMark(J){const e=J.e,m=J.m,c=MK[m];if(e._mk!==m){e._mk=m;e._mt=S.cf}c
  g.restore()}
 /* small pointer over the head of the player you steer, so he is found at once in a crowd */
 function headMark(J){if(J.m!='p1'&&J.m!='p2')return;const c=MK[J.m],X=J.X,Y=J.Y-(Math.abs(J.flat)>.6?15:26)+Math.sin(S.cf*.09)*.7;g.lineJoin='round';g.beginPath();g.moveTo(X-3.3,Y-4);g.lineTo(X+3.3,Y-4);g.lineTo(X,Y);g.closePath();g.strokeStyle='#071233';g.lineWidth=1.7;g.stroke();g.fillStyle=c[1];g.fill();g.fillStyle='rgba(255,255,255,.55)';g.beginPath();g.moveTo(X-2.7,Y-3.7);g.lineTo(X+2.7,Y-3.7);g.lineTo(X+1.9,Y-2.8);g.lineTo(X-1.9,Y-2.8);g.closePath();g.fill()}
-function drawPuck(wx,wy){const q=puck;if(q.owner&&q.owner.drawP&&q.net==null)return;const s=toS(q.x,q.y);if(q.net!=null){const up=q.x>RL/2,l=toS(up?RL-GLN:GLN,CY)[1],d=clamp(Math.abs(s[1]-l),0,11)/11;s[1]=up?l-.6-d*3.2:l+d*4.4;const mx=PY+CY,w=GWH-3.4-d*1.4;s[0]=clamp(s[0],mx-w,mx+w)}const x=s[0]+wx,y=s[1]+wy,z=q.net!=null?0:q.z*.9,T=q.trail||[];if(q.net==null){/* a soft ring of light spreads from a loose puck */puckLight(g,x,y,8.5,.95);if(!q.owner&&!q.held&&S.mode=='play'){const t=(S.cf%48)/48;g.strokeStyle='rgba(196,120,0,'+.6*(1-t)+')';g.lineWidth=.9;g.beginPath();g.ellipse(x,y,4+t*8,(4+t*8)*.6,0,0,7);g.stroke()}}if(T.length>1){const a=toS(T[0][0],T[0][1]),X0=a[0]+wx,Y0=a[1]+wy-T[0][2]*.9,gr=g.createLinearGradient(X0,Y0,x,y-z);gr.addColorStop(0,'rgba(40,70,120,0)');gr.addColorStop(1,'rgba(30,60,130,.55)');g.strokeStyle=gr;g.lineWidth=2.6;g.lineCap='round';g.beginPath();g.moveTo(X0,Y0);g.lineTo(x,y-z);g.stroke()}
- g.fillStyle='rgba(12,26,66,.32)';g.beginPath();g.ellipse(x+.7,y+.8,2.5,1.45,0,0,7);g.fill();g.fillStyle='#05050a';g.beginPath();g.ellipse(x,y-z+.1,2.6,1.7,0,0,7);g.fill();g.fillStyle='#59607a';g.beginPath();g.ellipse(x-.2,y-z-.45,1.75,.74,0,0,7);g.fill()}
+/* how high the puck is drawn: under the bar it stays below it, above the bar it clearly rises over the goal */
+const liftZ=z=>z<8?z*.9:7.2+(z-8)*2.8;
+function drawPuck(wx,wy){const q=puck;if(q.owner&&q.owner.drawP&&q.net==null)return;const s=toS(q.x,q.y);if(q.net!=null){const up=q.x>RL/2,l=toS(up?RL-GLN:GLN,CY)[1],d=clamp(Math.abs(s[1]-l),0,11)/11;s[1]=up?l-.6-d*3.2:l+d*4.4;const mx=PY+CY,w=GWH-3.4-d*1.4;s[0]=clamp(s[0],mx-w,mx+w)}const x=s[0]+wx,y=s[1]+wy,z=q.net!=null?0:liftZ(q.z),T=q.trail||[],hi=q.net!=null||q.owner?0:clamp((q.z-3.5)/6,0,1),k=1+hi*.75;if(q.net==null){/* a soft ring of light spreads from a loose puck */puckLight(g,x,y-z*hi,8.5+hi*2.5,.95);if(!q.owner&&!q.held&&S.mode=='play'){const t=(S.cf%48)/48;g.strokeStyle='rgba(196,120,0,'+.6*(1-t)+')';g.lineWidth=.9;g.beginPath();g.ellipse(x,y,4+t*8,(4+t*8)*.6,0,0,7);g.stroke()}}if(T.length>1){/* the path through the air: a curve that rises and falls with the puck */const P=T.map(t=>{const a=toS(t[0],t[1]);return[a[0]+wx,a[1]+wy-liftZ(t[2]),t[2]]});P.push([x,y-z,q.z]);const hh=clamp((Math.max(...P.map(v=>v[2]))-3.5)/5,0,1),A=P[0],path=(w0,w1)=>{/* one tapered ribbon, so there are no joints to see */const l=[],r=[];for(let i=0;i<P.length;i++){const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],dx=b[0]-a[0],dy=b[1]-a[1],d=hyp(dx,dy)||1,w=(w0+(w1-w0)*i/(P.length-1))/2;l.push([P[i][0]-dy/d*w,P[i][1]+dx/d*w]);r.unshift([P[i][0]+dy/d*w,P[i][1]-dx/d*w])}g.beginPath();[...l,...r].forEach((v,i)=>i?g.lineTo(...v):g.moveTo(...v));g.closePath();g.fill()},gr=(c,a)=>{const q=g.createLinearGradient(A[0],A[1],x,y-z);q.addColorStop(0,'rgba('+c+',0)');q.addColorStop(1,'rgba('+c+','+a+')');return q};if(hh>0){g.fillStyle=gr('255,255,255',.75*hh);path(1,5.6)}g.fillStyle=gr('30,60,130',.55-.08*hh);path(.6,2.6+hh*.6)}
+ /* the shadow stays on the ice right below, the puck itself comes closer to us and grows */
+ g.fillStyle='rgba(12,26,66,'+(.32+.16*hi)+')';g.beginPath();g.ellipse(x+.7,y+.8,2.5+hi*.8,1.45+hi*.45,0,0,7);g.fill();
+ g.fillStyle='#05050a';g.beginPath();g.ellipse(x,y-z+.1+hi*.5,2.6*k,1.7*k,0,0,7);g.fill();g.fillStyle='#59607a';g.beginPath();g.ellipse(x-.2*k,y-z-.45*k,1.75*k,.74*k,0,0,7);g.fill()}
 /* ---------- render: frame ---------- */
 function markOf(e){if(ctl[0]===e)return'p1';if(OPT.two&&ctl[1]===e)return'p2';if(puck.owner===e&&ctl[e.t]!==e)return'opp';return null}
 let TRK=null,TX=null,PART=[];
