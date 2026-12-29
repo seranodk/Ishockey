@@ -2,7 +2,7 @@
 
 Top-down ishockey i retro arkade-stil på en lodret bane. Spillet kører i browseren på både mobil og computer. Det hele ligger i én `index.html` uden afhængigheder.
 
-**Aktuel version: Ishockey 0.29.0 · Kamp om pucken**
+**Aktuel version: Ishockey 0.30.0 · Rigtige lyde**
 
 ## Spil som app (fuld skærm)
 Åbn spillet via GitHub Pages på mobilen og vælg **Føj til hjemmeskærm**. I Safari ligger den under Del-knappen, i Chrome under menuen ⋮. Så starter spillet i fuld skærm uden browserlinje, med sit eget ikon, og det kan spilles offline. På Android går spillet også i fuld skærm, når en kamp starter, og der er en knap til fuld skærm i hovedmenuen. Du kan spille med telefonen både på højkant og på tværs.
@@ -36,6 +36,14 @@ Sværhedsgrad (Let/Normal/Svær) · Periodelængde (1–3 min) · Icing og offsi
 
 ## Versioner
 Navngivning: **Ishockey 0.x.x · Navn**. En større ændring hæver første x, en mindre ændring hæver andet x, og hver version får et navn. Hver version udkommer både som HTML (`index.html` og `game.html`, og som `ishockey-0.x.x.html`) og som artifact, og versionsnummeret står i titlen på begge.
+
+### Ishockey 0.30.0 · Rigtige lyde
+Alle de gamle bip er væk. Spillet bruger nu kun rigtige optagelser (kilder i `lyde/CREDITS.md`).
+- **På isen:** skær ved hvert skøjtetag, issprøjt ved hårde stop, stav mod puck, modtagning, dribling, håndledsskud og slagskud med hver sin lyd.
+- **Slag:** bande, plexiglas, stolpe, net, målmandens plade og handske, tacklinger, sammenstød og fald. Styrken følger farten.
+- **Hallen:** lydene kommer fra det sted på isen, hvor de sker, og har hallens ekko. Dommerfløjte og stort horn.
+- **Publikum:** larmen følger kampen. Den stiger, når hjemmeholdet angriber og sidst i en tæt kamp. Der er suk ved nærved-mål, klap ved gode redninger, brøl og horn ved hjemmemål, og tromme og sang i de rolige perioder.
+- Lyden stopper ved pause og i menuen, og Lyd til/fra virker med det samme.
 
 ### Ishockey 0.29.0 · Kamp om pucken
 - **Sværere at tage pucken:** det gælder både dig og modstanderen. Hvert tryk er ét forsøg, og det hjælper ikke at holde knappen nede.
