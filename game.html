@@ -1,4 +1,4 @@
-<title>Ishockey 0.31.2</title>
+<title>Ishockey 0.32.0</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <style>
@@ -57,7 +57,7 @@ small{font-size:9px;line-height:1.9;opacity:.9}.ct{text-align:left;max-width:380
 <div id="tc"><div id="zoneL"></div><div id="joy" class="idle"><i></i></div><div class="tb" id="bA">SKYD</div><div class="tb" id="bB">PASS</div><div class="tb" id="bP">II</div></div>
 <div id="pause"><div class="pg"><div class="hd" style="width:100%;box-sizing:border-box">PAUSE</div><button class="bb" id="pres">FORTSÆT</button><button class="rd" id="pquit">AFSLUT KAMP</button></div></div>
 <div id="menu">
-<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.31.2 · Ægte afleveringer</small><div id="res"></div>
+<div class="pg" id="pg-main" style="display:flex"><div class="logo"><span class="l2">ISHOCKEY</span></div><small id="ver">Ishockey 0.32.0 · Tidlige tryk</small><div id="res"></div>
 <button class="gb" id="btnFS" hidden>FULD SKÆRM</button><div class="grid"><button class="tile gr" id="topt" style="grid-column:1/3"><i>&#9881;</i>INDSTILLINGER</button><button class="tile" id="t1p"><i>&#127954;</i>KAMP</button><button class="tile" id="t2p"><i>&#128101;</i>2 SPILLERE</button><button class="tile rdt" id="tcup" style="grid-column:1/3"><i>&#127942;</i>TURNERINGER<b>Metal Liga · NHL</b></button><button class="tile bl" id="thur" style="grid-column:1/3"><i>&#127922;</i>HURTIG KAMP</button></div><small id="installHint" hidden>Spil i fuld skærm som en app: åbn spillet i Safari eller Chrome og vælg Føj til hjemmeskærm.</small></div>
 <div class="pg" id="pg-sel"><div class="hd" id="cname">VÆLG HOLD</div><div class="row"><span>LIGA</span><select id="lg"></select></div><div class="row"><span id="lab0">DIG</span><select id="s0"></select><div class="kit" id="k0"><i></i></div></div><div class="row"><span id="lab1">MOD</span><select id="s1"></select><div class="kit" id="k1"><i></i></div></div><small id="keys2" class="ct" hidden>SP1: piletaster + Æ skyd, Ø pass<br>SP2: WASD + F skyd, G pass</small><button class="gb" id="rnd">TILFÆLDIGE HOLD</button><button class="gb" id="oset">INDSTILLINGER</button><button class="bb" id="go">START KAMP</button><button class="rd" id="back">TILBAGE</button></div>
 <div class="pg" id="pg-cup"><div class="hd">TURNERINGER</div><button class="tile rdt" id="tdk" style="width:100%"><i>&#127942;</i>METAL LIGAEN<b>DM-slutspil</b></button><button class="tile rdt" id="tnhl" style="width:100%"><i>&#127942;</i>NHL<b>Stanley Cup</b></button><button class="rd" id="cupback">TILBAGE</button></div>
@@ -356,7 +356,7 @@ function clearPeriod(){for(const t of[0,1])for(const p of[...TM[t].sk,...(TM[t].
 function starOf(){let b=null,bs=0;for(const t of[0,1])for(const p of[...TM[t].sk,...TM[t].box,TM[t].gk]){const a=p.ps||{},v=(a.g||0)*5+(a.hit||0)*1.1+(a.sv||0)*.9+(a.sh||0)*.3;if(v>bs){bs=v;b=p}}
  if(!b)return null;const a=b.ps,o=[['MÅL',a.g||0,5],[a.sv==1?'REDNING':'REDNINGER',a.sv||0,.9],[a.hit==1?'TACKLING':'TACKLINGER',a.hit||0,1.1],['SKUD',a.sh||0,.3]].sort((x,y)=>y[1]*y[2]-x[1]*x[2])[0];return{t:b.t,num:b.num,txt:o[1]+' '+o[0]}}
 function setOwner(p){if(foOpen){foOpen=false;ST.fo[p.t]++}if(puck.owner!==p)p.got=S.cf;puck.owner=p;puck.target=null;puck.tgT=0;puck.lastT=p.t;puck.lastP=p;puck.ice=[false,false];{const q=hyp(puck.vx-p.vx,puck.vy-p.vy);if(q>1.1)sfx.take(p,q)}puck.vx=p.vx;puck.vy=p.vy;puck.z=0;puck.vz=0;p.cool=0;
- const hi=ctl.indexOf(p);if(hi>=0&&p.fb>0){p.fb=0;oneTimer(p);return}p.fb=0}
+ const hi=ctl.indexOf(p);if(hi>=0&&p.fb>0){p.fb=0;IN[hi].q=null;oneTimer(p);return}p.fb=0}
 /* one-timer: shoot pressed while the puck was on its way; fire straight at goal on contact */
 function oneTimer(p){const gp=goalPoint(p,1,true);shoot(p,.85,gp)}
 function release(p,dx,dy,sp,vz){const[bx,by]=blade(p),m=hyp(dx,dy)||1;dx/=m;dy/=m;puck.owner=null;puck.target=null;puck.tgT=0;puck.x=bx;puck.y=by;puck.vx=dx*sp+p.vx*.3;puck.vy=dy*sp+p.vy*.3;puck.z=.3;puck.vz=vz;puck.lastT=p.t;puck.lastP=p;p.cool=14;p.hold=0;
@@ -385,7 +385,7 @@ function shoot(p,pw,aim,kind){let sideB=0,helped=0,aimed=0;let dx,dy;const I=ctl
 function passTo(p,q,aimx,aimy,soft){let dx,dy,sp;
  if(q){const d=hyp(q.x-p.x,q.y-p.y);sp=soft?clamp(2.3+d*.008,2.5,3.2):clamp(3+d*.012,3.4,5.4);const t=d/sp*LEAD;let tx=q.x+q.vx*t,ty=q.y+q.vy*t;tx=clamp(tx,10,RL-10);ty=clamp(ty,10,RW-10);dx=tx-p.x;dy=ty-p.y}
  else{dx=aimx;dy=aimy;sp=3.6}
- release(p,dx,dy,sp,0);if(!q&&!soft){/* nobody in that direction: the teammate who gets to it first goes for it */let bk=100;for(const m of sk(p.t)){if(m===p||m.down>0||m.dive>0)continue;const r=reach(m);if(r[0]<bk){bk=r[0];q=m}}}if(q){puck.target=q;puck.tgT=110}{const I=IN[p.t];if(I)I.ps={x:I.x,y:I.y,n:S.cf}}if(!p.gk){const an=Math.atan2(puck.vy,puck.vx);let r=an-p.fa;while(r>PI)r-=2*PI;while(r<-PI)r+=2*PI;const f=an-PI/2,far=q?hyp(q.x-p.x,q.y-p.y):99;const rh=p.num%5<2?-1:1;sfx.pass(p,sp);act(p,r*rh>.5||Math.sin(f)<-.2&&Math.cos(f)*rh>.25?'pb':far<70?'pk':'p',an)}else sfx.pass(p,sp)}
+ release(p,dx,dy,sp,0);if(!q&&!soft){/* nobody in that direction: the teammate who gets to it first goes for it */let bk=100;for(const m of sk(p.t)){if(m===p||m.down>0||m.dive>0)continue;const r=reach(m);if(r[0]<bk){bk=r[0];q=m}}}if(q){puck.target=q;puck.tgT=110}{const I=IN[p.t];if(I){I.ps={x:I.x,y:I.y,n:S.cf};I.lp=S.cf}}if(!p.gk){const an=Math.atan2(puck.vy,puck.vx);let r=an-p.fa;while(r>PI)r-=2*PI;while(r<-PI)r+=2*PI;const f=an-PI/2,far=q?hyp(q.x-p.x,q.y-p.y):99;const rh=p.num%5<2?-1:1;sfx.pass(p,sp);act(p,r*rh>.5||Math.sin(f)<-.2&&Math.cos(f)*rh>.25?'pb':far<70?'pk':'p',an)}else sfx.pass(p,sp)}
 function laneBlocked(p,m,rad){for(const e of sk(1-p.t)){const ex=e.x-p.x,ey=e.y-p.y,vx=m.x-p.x,vy=m.y-p.y,L=vx*vx+vy*vy||1,tt=clamp((ex*vx+ey*vy)/L,0,1);if(tt<=0||tt>=1)continue;if(hyp(p.x+vx*tt-e.x,p.y+vy*tt-e.y)<rad)return true}return false}
 function openness(m){let o=1e9;for(const e of sk(1-m.t))o=Math.min(o,hyp(e.x-m.x,e.y-m.y));return o}
 function mate(p,dx,dy){const m0=hyp(dx,dy)||1;dx/=m0;dy/=m0;
@@ -598,6 +598,10 @@ function landHit(H,V){ST.hit[H.t]++;did(H,'hit');V.hitCd=60;V.stun=64;V.down=64;
  /* hitting a man in the back is a penalty more often than not */
  const bx=V.x-H.x,by=V.y-H.y,bd=hyp(bx,by)||1,back=(Math.cos(V.fa)*bx+Math.sin(V.fa)*by)/bd>.45;if(rnd()<(back?.4:.04))penalize(H,back?'TACKLING BAGFRA':'ALBUE')}
 /* ---------- human ---------- */
+/* a press just before the puck arrives is remembered and carried out the moment it is there. I.q: k what, n updates left, m how long it may be kept by holding.
+   It is forgotten when it gets too old, when the other team has the puck for a while, or when play stops */
+const EARLY={wait:38,near:20,opp:9,hold:75,dbl:8};
+function remember(I,p,k){const o=puck.owner;I.q={k,n:o&&o.t!=p.t?EARLY.opp:incoming(p)?EARLY.wait:EARLY.near,m:EARLY.hold}}
 function pickCtl(){for(const t of[0,1]){if(OPT.auto||(t==1&&!OPT.two)){ctl[t]=null;continue}
  if(puck.owner&&puck.owner.t==t&&!puck.owner.gk){ctl[t]=puck.owner;continue}
  if(!puck.owner&&puck.target&&puck.target.t==t){ctl[t]=puck.target;continue}
@@ -611,13 +615,17 @@ function humanStep(p,I){if(p.dive>0){p.ix=p.iy=0;p.hold=0;return}/* sprint: held
  if(I.ps){const o=I.ps,om=hyp(o.x,o.y);if(S.cf-o.n>120||m<.15||om<.15||(I.x*o.x+I.y*o.y)/(m*om)<.6)I.ps=null}
  if(!puck.owner&&!puck.held&&puck.net==null&&puck.lastT==p.t&&(puck.target===p||I.ps)){const ux=p.ix,uy=p.iy,free=m>=.15&&!I.ps;meetPuck(p,1);if(free){p.ix=p.ix*.7+ux*.3;p.iy=p.iy*.7+uy*.3}}
  const own=puck.owner===p;
+ if(own&&I.q&&!I.aP&&!I.bP){const k=I.q.k;I.q=null;if(k=='s'){I.aR=0;oneTimer(p);return}I.bP=1}
+ else if(own)I.q=null;
+ else if(I.q){const h=I.q;h.m--;if((h.k=='s'?I.a:I.b)&&h.m>0&&incoming(p))h.n=Math.max(h.n,3);if(--h.n<=0)I.q=null}
  // A: with the puck it only shoots (hold to charge, release to shoot); without the puck it checks
- if(I.aP){const c=ctxOf(p);if(c=='shoot')p.hold=1;else if(c=='direct')p.fb=34;else if(c=='dive')startDive(p);else doCheck(p,true)}
- if(p.fb>0&&!own)p.fb--;
+ if(I.aP){const c=ctxOf(p);if(c=='shoot')p.hold=1;else if(c=='direct'){p.fb=EARLY.wait;remember(I,p,'s')}else if(c=='dive')startDive(p);else doCheck(p,true)}
+ if(p.fb>0&&!own){p.fb--;if(I.q&&I.q.k=='s'&&I.a&&p.fb<3)p.fb=3}
  if(own&&p.hold>0){if(I.a)p.hold++;if(I.aR){const h=p.hold;p.hold=0;if(h<WRIST)shoot(p,.5,null,'w');else shoot(p,.55+.45*clamp((h-WRIST)/26,0,1),null,'s')}}
  else if(!I.a)p.hold=0;
  if(I.bP&&S.gkHold&&S.gkHold.G.t==p.t&&!S.gkHold.ai_){const mm=hyp(I.x,I.y);gkOutlet(S.gkHold.G,mm>.3?[I.x,I.y]:null);I.bP=0}
  // B: pass to the teammate in the direction you point
+ if(I.bP&&!own&&S.mode=='play'&&!puck.held&&puck.net==null&&S.cf-(I.lp||0)>EARLY.dbl){p.fb=0;remember(I,p,'p')}
  if(I.bP&&own){p.hold=0;const dx=m>.3?I.x:Math.cos(p.fa),dy=m>.3?I.y:Math.sin(p.fa);passTo(p,mate(p,dx,dy),dx,dy)}
  }
 /* ---------- movement ---------- */
@@ -660,11 +668,11 @@ function update(){S.cf++;crowdStep();for(const p of ALL)if(p.act&&++p.act.t>90)p
   for(const G of[TM[0].gk,TM[1].gk])goalie(G);
   if(S.mode=='goal')celebrate();
   for(const p of ALL)if(!p.gk){movePlayer(p);skateSnd(p)}
-  collide();refStep();diveStep();puckStep();stealStep();for(const I of IN){I.aP=I.aR=I.bP=0}
+  if(S.mode!='play')IN[0].q=IN[1].q=null;collide();refStep();diveStep();puckStep();stealStep();for(const I of IN){I.aP=I.aR=I.bP=0}
   if(S.mode=='play'){holdStep();boxStep();lapseStep();{const t=puck.lastT;if(uOf(puck.x,t)>1-BLN/RL)ST.att[t]+=1/SPEED}S.clock-=1/SPEED;if(S.clock<=0)endPeriod()}
   else if(S.mode=='goal'){if(--S.t<=0){if(S.ot)finish();else placeFO(RL/2,CY)}}
   else if(S.mode=='whistle'){for(const p of sk(0).concat(sk(1))){p.ix=p.iy=0;p.vx*=.93;p.vy*=.93}if(--S.t<=0)placeFO(S.fo[0],S.fo[1])}}
- else if(S.mode=='faceoff'){for(const p of ALL){p.vx=p.vy=0}refStep();if(--S.t<=0)dropPuck();for(const I of IN){I.aP=I.aR=I.bP=0}}
+ else if(S.mode=='faceoff'){IN[0].q=IN[1].q=null;for(const p of ALL){p.vx=p.vy=0}refStep();if(--S.t<=0)dropPuck();for(const I of IN){I.aP=I.aR=I.bP=0}}
  else if(S.mode=='break'){if(--S.t<=0){S.card=null;for(const I of IN){I.aP=I.aR=I.bP=0}S.period++;startPeriod()}}
  if(S.celeb>0)S.celeb--;
  // camera (screen space, scrolls vertically)
