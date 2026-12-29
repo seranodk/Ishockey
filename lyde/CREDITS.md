@@ -43,3 +43,6 @@ Eelke (ændret: klippet, filtreret, blandet):
 - Klapsalver: Sandermotions, https://freesound.org/s/277021/
 - Stortromme: VSCO 2 Community Edition
 - Klik i menuen: "wood clap" af bart, opengameart.org/content/68-workshop-sounds
+
+## Afleveringer og modtagninger
+Klippet fra en video af Aalborg Pirates' træning (Instagram, @aalborgpirates, 29. december 2026) med `afleveringer.py`. Optagelsen er klubbens og er ikke under en fri licens.
