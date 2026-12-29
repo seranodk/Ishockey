@@ -46,3 +46,6 @@ Eelke (ændret: klippet, filtreret, blandet):
 
 ## Afleveringer og modtagninger
 Klippet fra en video af Aalborg Pirates' træning (Instagram, @aalborgpirates, 29. december 2026) med `afleveringer.py`. Optagelsen er klubbens og er ikke under en fri licens.
+
+## Stolpeskud
+Smækket og tonen er klippet ud af tv-optagelser af NHL-kampe med `stolpe.py`. Optagelserne er ikke under en fri licens. Jublen ved mål er ikke fra tv: den er lavet af de frie optagelser ovenfor med `jubel.py`.
